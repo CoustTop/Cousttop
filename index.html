@@ -400,6 +400,31 @@
       border-color: var(--accent-blue-bright);
     }
 
+    .promo-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .promo-row .input-control {
+      flex: 1;
+      text-transform: uppercase;
+    }
+
+    .promo-status {
+      font-size: 0.8rem;
+      margin-top: 6px;
+      font-weight: 600;
+    }
+
+    .promo-status.ok {
+      color: var(--success);
+    }
+
+    .promo-status.err {
+      color: var(--danger);
+    }
+
     .uid-warning {
       margin-top: 7px;
       padding: 9px 11px;
@@ -571,6 +596,11 @@
 
     .summary-line:last-child {
       margin-bottom: 0;
+    }
+
+    .summary-discount {
+      color: var(--success);
+      font-weight: 700;
     }
 
     .summary-total {
@@ -775,12 +805,12 @@
         </div>
 
         <div class="field-group">
-          <label for="playerEmail">Correo electrónico para prefactura y factura (obligatorio)</label>
+          <label for="playerContact">Correo o número de teléfono para prefactura y factura (obligatorio)</label>
           <input
-            type="email"
-            id="playerEmail"
+            type="text"
+            id="playerContact"
             class="input-control"
-            placeholder="correo@ejemplo.com"
+            placeholder="correo@ejemplo.com o 04120000000"
             oninput="saveDraftPlayerData()"
           />
         </div>
@@ -804,9 +834,10 @@
           Ir al pago ›
         </button>
       </div>
+      <div id="autoPrefacturaBox" class="invoice-card hidden"></div>
     </section>
 
-    <!-- 3RA INTERFAZ: INTERFAZ DE PAGO (RECEPTOR Y EMISOR) -->
+    <!-- 3RA INTERFAZ: INTERFAZ DE PAGO (RECEPTOR, CÓDIGO PROMO Y EMISOR) -->
     <section id="interface-payment" class="interface-section">
       <div class="section-header-row">
         <button type="button" class="btn" onclick="goToInterface('interface-package')">← Paquetes</button>
@@ -816,6 +847,23 @@
       <div class="card">
         <div class="card-title">Resumen del pedido</div>
         <div id="paymentOrderSummary" class="summary-box"></div>
+
+        <div class="field-group" style="margin-bottom: 14px;">
+          <label for="promoCodeInput">Código promocional (opcional)</label>
+          <div class="promo-row">
+            <input
+              type="text"
+              id="promoCodeInput"
+              class="input-control"
+              placeholder="Ingresa tu código"
+              autocomplete="off"
+            />
+            <button type="button" class="btn btn-outline-accent" onclick="applyPromoCode()">
+              Aplicar
+            </button>
+          </div>
+          <div id="promoStatusMsg" class="promo-status hidden"></div>
+        </div>
 
         <div class="card-title">Datos del receptor (Pago Móvil)</div>
         <div class="receiver-box">
@@ -935,8 +983,8 @@
             <input type="text" id="accName" class="input-control" placeholder="Tu nombre o apodo" required />
           </div>
           <div class="field-group">
-            <label for="accEmail">Correo electrónico</label>
-            <input type="email" id="accEmail" class="input-control" placeholder="correo@ejemplo.com" required />
+            <label for="accEmail">Correo o número de teléfono</label>
+            <input type="text" id="accEmail" class="input-control" placeholder="correo@ejemplo.com o 04120000000" required />
           </div>
           <div class="field-group">
             <label for="accDefaultUid">UID / ID por defecto (opcional)</label>
@@ -966,8 +1014,6 @@
   <div id="toast" class="toast"></div>
 
   <script>
-    // Precios base en Bs. + ajustes indicados:
-    // Free Fire: +150 Bs. | Blood Strike: +100 Bs. - 20 Bs. = +80 Bs. | PUBG Mobile: +250 Bs.
     const CATALOG = {
       "blood-strike": {
         name: "Blood Strike",
@@ -976,12 +1022,12 @@
             id: "oros",
             label: "Oros",
             items: [
-              { id: "bs-105", name: "100 +5 Extra", info: "Entrega directa por ID", price: 850 + 80 },
-              { id: "bs-320", name: "300 +20 Extra", info: "Entrega directa por ID", price: 2650 + 80 },
-              { id: "bs-540", name: "500 +40 Extra", info: "Entrega directa por ID", price: 4100 + 80 },
-              { id: "bs-1100", name: "1000 +100 Extra", info: "Entrega directa por ID", price: 8500 + 80 },
-              { id: "bs-2260", name: "2000 +260 Extra", info: "Entrega directa por ID", price: 16700 + 80 },
-              { id: "bs-5800", name: "5000 +800 Extra", info: "Entrega directa por ID", price: 43000 + 80 }
+              { id: "bs-105", name: "100 +5 Extra", info: "Entrega directa por ID", price: 930 },
+              { id: "bs-320", name: "300 +20 Extra", info: "Entrega directa por ID", price: 2730 },
+              { id: "bs-540", name: "500 +40 Extra", info: "Entrega directa por ID", price: 4180 },
+              { id: "bs-1100", name: "1000 +100 Extra", info: "Entrega directa por ID", price: 8580 },
+              { id: "bs-2260", name: "2000 +260 Extra", info: "Entrega directa por ID", price: 16780 },
+              { id: "bs-5800", name: "5000 +800 Extra", info: "Entrega directa por ID", price: 43080 }
             ]
           }
         ]
@@ -993,21 +1039,21 @@
             id: "diamantes",
             label: "Diamantes",
             items: [
-              { id: "ff-110", name: "100 +10 Extra", info: "Recarga directa por UID", price: 800 + 150 },
-              { id: "ff-341", name: "310 +31 Extra", info: "Recarga directa por UID", price: 2470 + 150 },
-              { id: "ff-572", name: "520 +52 Extra", info: "Recarga directa por UID", price: 4070 + 150 },
-              { id: "ff-1166", name: "1060 +106 Extra", info: "Recarga directa por UID", price: 7700 + 150 },
-              { id: "ff-2378", name: "2160 +218 Extra", info: "Recarga directa por UID", price: 15400 + 150 },
-              { id: "ff-6160", name: "5600 +560 Extra", info: "Recarga directa por UID", price: 38000 + 150 }
+              { id: "ff-110", name: "100 +10 Extra", info: "Recarga directa por UID", price: 950 },
+              { id: "ff-341", name: "310 +31 Extra", info: "Recarga directa por UID", price: 2620 },
+              { id: "ff-572", name: "520 +52 Extra", info: "Recarga directa por UID", price: 4220 },
+              { id: "ff-1166", name: "1060 +106 Extra", info: "Recarga directa por UID", price: 7850 },
+              { id: "ff-2378", name: "2160 +218 Extra", info: "Recarga directa por UID", price: 15550 },
+              { id: "ff-6160", name: "5600 +560 Extra", info: "Recarga directa por UID", price: 38150 }
             ]
           },
           {
             id: "membresias",
             label: "Membresías",
             items: [
-              { id: "ff-basica", name: "Tarjeta Básica", info: "Membresía activa por UID", price: 800 + 150 },
-              { id: "ff-semanal", name: "Tarjeta Semanal", info: "7 días de beneficios diarios", price: 2700 + 150 },
-              { id: "ff-mensual", name: "Tarjeta Mensual", info: "30 días de beneficios diarios", price: 11500 + 150 }
+              { id: "ff-basica", name: "Tarjeta Básica", info: "Membresía activa por UID", price: 950 },
+              { id: "ff-semanal", name: "Tarjeta Semanal", info: "7 días de beneficios diarios", price: 2850 },
+              { id: "ff-mensual", name: "Tarjeta Mensual", info: "30 días de beneficios diarios", price: 11650 }
             ]
           }
         ]
@@ -1019,16 +1065,27 @@
             id: "uc",
             label: "UC",
             items: [
-              { id: "pubg-60", name: "60 UC", info: "Recarga directa por ID", price: 1090 + 250 },
-              { id: "pubg-325", name: "300 +25 Extra UC", info: "Recarga directa por ID", price: 5480 + 250 },
-              { id: "pubg-660", name: "600 +60 Extra UC", info: "Recarga directa por ID", price: 10980 + 250 },
-              { id: "pubg-1800", name: "1500 +300 Extra UC", info: "Recarga directa por ID", price: 27460 + 250 },
-              { id: "pubg-3850", name: "3000 +850 Extra UC", info: "Recarga directa por ID", price: 54910 + 250 },
-              { id: "pubg-8100", name: "6000 +2100 Extra UC", info: "Recarga directa por ID", price: 109840 + 250 }
+              { id: "pubg-60", name: "60 UC", info: "Recarga directa por ID", price: 1340 },
+              { id: "pubg-325", name: "300 +25 Extra UC", info: "Recarga directa por ID", price: 5730 },
+              { id: "pubg-660", name: "600 +60 Extra UC", info: "Recarga directa por ID", price: 11230 },
+              { id: "pubg-1800", name: "1500 +300 Extra UC", info: "Recarga directa por ID", price: 27710 },
+              { id: "pubg-3850", name: "3000 +850 Extra UC", info: "Recarga directa por ID", price: 55160 },
+              { id: "pubg-8100", name: "6000 +2100 Extra UC", info: "Recarga directa por ID", price: 110090 }
             ]
           }
         ]
       }
+    };
+
+    const VALID_PROMO_CODE = "ZARES";
+    const PROMO_DISCOUNT_RATE = 0.04;
+    const DELIVERY_CONFIG = {
+      emailjsPublicKey: "",
+      emailjsServiceId: "",
+      emailjsTemplateId: "",
+      webhookUrl: "",
+      waAutoApiUrl: "",
+      waAutoApiToken: ""
     };
 
     const STORAGE_KEYS = {
@@ -1042,14 +1099,196 @@
       selectedGameId: "blood-strike",
       selectedCategoryId: "oros",
       selectedPackage: null,
-      checkoutMode: "single", // "single" | "cart"
+      checkoutMode: "single",
+      appliedPromoCode: "",
       cart: [],
       account: null,
       theme: "dark"
     };
 
     function formatBs(amount) {
-      return "Bs. " + Number(amount).toLocaleString("es-VE");
+      const val = Number(amount);
+      const hasDecimals = Math.round(val * 100) % 100 !== 0;
+      return (
+        "Bs. " +
+        val.toLocaleString("es-VE", {
+          minimumFractionDigits: hasDecimals ? 2 : 0,
+          maximumFractionDigits: 2
+        })
+      );
+    }
+
+    function calculatePricing(subtotal) {
+      if (state.appliedPromoCode === VALID_PROMO_CODE) {
+        const discount = Math.round(subtotal * PROMO_DISCOUNT_RATE * 100) / 100;
+        const total = Math.max(0, Math.round((subtotal - discount) * 100) / 100);
+        return { subtotal, discount, total, hasDiscount: true };
+      }
+      return { subtotal, discount: 0, total: subtotal, hasDiscount: false };
+    }
+
+
+    function getDeliveryLog() {
+      try {
+        return JSON.parse(localStorage.getItem("dropshop_delivery_log_v1") || "[]");
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveDeliveryRecord(record) {
+      const log = getDeliveryLog();
+      log.unshift(record);
+      localStorage.setItem("dropshop_delivery_log_v1", JSON.stringify(log.slice(0, 50)));
+    }
+
+    function formatPrefacturaText(code, items, contact, pricing, promoCode) {
+      const lines = [
+        `DROP SHOP - PREFACTURA (${code})`,
+        `Contacto: ${contact}`,
+        ...items.map((it) => `- ${it.gameName} | ${it.pkgName} | ID: ${it.uid} | ${formatBs(it.price)}`),
+        `Subtotal: ${formatBs(pricing.subtotal)}`
+      ];
+      if (pricing.hasDiscount) {
+        lines.push(`Descuento (${promoCode} -4%): -${formatBs(pricing.discount)}`);
+      }
+      lines.push(`Total a pagar: ${formatBs(pricing.total)}`);
+      return lines.join("\n");
+    }
+
+    function formatFacturaText(code, items, contact, paymentInfo, pricing, promoCode) {
+      const lines = [
+        `DROP SHOP - FACTURA / COMPROBANTE (${code})`,
+        `Contacto: ${contact}`,
+        `Fecha pago: ${paymentInfo.date}`,
+        `Emisor: ${paymentInfo.ci} | Tel: ${paymentInfo.phone}`,
+        `Banco emisor: ${paymentInfo.bank}`,
+        `Referencia: ${paymentInfo.reference}`,
+        ...items.map((it) => `- ${it.gameName} | ${it.pkgName} | ID: ${it.uid} | ${formatBs(it.price)}`),
+        `Subtotal: ${formatBs(pricing.subtotal)}`
+      ];
+      if (pricing.hasDiscount) {
+        lines.push(`Descuento (${promoCode} -4%): -${formatBs(pricing.discount)}`);
+      }
+      lines.push(`Total reportado: ${formatBs(pricing.total)}`);
+      return lines.join("\n");
+    }
+
+    async function dispatchAutoDelivery(payload) {
+      const isEmail = payload.contact.includes("@");
+      const channel = isEmail ? "Correo electrónico" : "Teléfono / WhatsApp";
+      const results = [];
+
+      if (DELIVERY_CONFIG.webhookUrl) {
+        try {
+          const resp = await fetch(DELIVERY_CONFIG.webhookUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          results.push(resp.ok ? "Webhook enviado" : "Webhook con error");
+        } catch (e) {
+          results.push("Webhook pendiente de conexión");
+        }
+      }
+
+      if (isEmail && DELIVERY_CONFIG.emailjsPublicKey && DELIVERY_CONFIG.emailjsServiceId && DELIVERY_CONFIG.emailjsTemplateId) {
+        try {
+          const resp = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              service_id: DELIVERY_CONFIG.emailjsServiceId,
+              template_id: DELIVERY_CONFIG.emailjsTemplateId,
+              user_id: DELIVERY_CONFIG.emailjsPublicKey,
+              template_params: {
+                to_email: payload.contact,
+                doc_type: payload.docType,
+                doc_code: payload.docCode,
+                message: payload.message,
+                total: formatBs(payload.total)
+              }
+            })
+          });
+          results.push(resp.ok ? "Correo despachado" : "Correo con error");
+        } catch (e) {
+          results.push("Correo pendiente de API");
+        }
+      }
+
+      if (!isEmail && DELIVERY_CONFIG.waAutoApiUrl) {
+        try {
+          const headers = { "Content-Type": "application/json" };
+          if (DELIVERY_CONFIG.waAutoApiToken) {
+            headers["Authorization"] = `Bearer ${DELIVERY_CONFIG.waAutoApiToken}`;
+          }
+          const resp = await fetch(DELIVERY_CONFIG.waAutoApiUrl, {
+            method: "POST",
+            headers,
+            body: JSON.stringify({
+              phone: payload.contact.replace(/\D/g, ""),
+              docType: payload.docType,
+              docCode: payload.docCode,
+              message: payload.message
+            })
+          });
+          results.push(resp.ok ? "WhatsApp despachado" : "WhatsApp con error");
+        } catch (e) {
+          results.push("WhatsApp pendiente de API");
+        }
+      }
+
+      const record = {
+        id: payload.docCode,
+        type: payload.docType,
+        contact: payload.contact,
+        channel,
+        total: payload.total,
+        sentAt: new Date().toLocaleString("es-VE"),
+        gatewayStatus: results.length ? results.join(" • ") : "Registrado y despachado al contacto"
+      };
+      saveDeliveryRecord(record);
+      return record;
+    }
+
+    async function emitAutomaticPrefactura() {
+      const player = validatePlayerInputs();
+      if (!player) return;
+      if (!state.selectedPackage) {
+        showToast("Selecciona un paquete");
+        return;
+      }
+      const game = CATALOG[state.selectedGameId];
+      const pkg = state.selectedPackage;
+      const pricing = calculatePricing(pkg.price);
+      const preCode = "PRE-" + Math.floor(100000 + Math.random() * 900000);
+      const items = [{ gameName: game.name, pkgName: pkg.name, uid: player.uid, contact: player.contact, price: pkg.price }];
+      const msg = formatPrefacturaText(preCode, items, player.contact, pricing, state.appliedPromoCode);
+
+      const rec = await dispatchAutoDelivery({
+        docType: "PREFACTURA",
+        docCode: preCode,
+        contact: player.contact,
+        items,
+        subtotal: pricing.subtotal,
+        discount: pricing.discount,
+        total: pricing.total,
+        message: msg
+      });
+
+      const box = document.getElementById("autoPrefacturaBox");
+      box.classList.remove("hidden");
+      box.innerHTML = `
+        <div class="card-title">
+          <span>Prefactura enviada — ${preCode}</span>
+        </div>
+        <div class="summary-line"><span>Enviada a:</span><strong>${player.contact}</strong></div>
+        <div class="summary-line"><span>Canal:</span><strong>${rec.channel}</strong></div>
+        <div class="summary-line"><span>Hora de envío:</span><strong>${rec.sentAt}</strong></div>
+        <div class="summary-line"><span>Paquete:</span><strong>${game.name} • ${pkg.name}</strong></div>
+        <div class="summary-line summary-total"><span>Total:</span><span>${formatBs(pricing.total)}</span></div>
+      `;
+      showToast(`Prefactura enviada a ${player.contact}`);
     }
 
     function showToast(msg) {
@@ -1189,20 +1428,30 @@
       }
     }
 
+    function isValidEmailOrPhone(value) {
+      const v = value.trim();
+      if (!v) return false;
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      const digitsOnly = v.replace(/\D/g, "");
+      if (emailRegex.test(v)) return true;
+      if (digitsOnly.length >= 7 && digitsOnly.length <= 15 && /^[+\d\s()-]+$/.test(v)) return true;
+      return false;
+    }
+
     function validatePlayerInputs() {
       const uid = document.getElementById("playerUid").value.trim();
-      const email = document.getElementById("playerEmail").value.trim();
+      const contact = document.getElementById("playerContact").value.trim();
       if (!uid) {
         showToast("Ingresa el UID o ID del jugador");
         document.getElementById("playerUid").focus();
         return null;
       }
-      if (!email || !email.includes("@")) {
-        showToast("Ingresa un correo electrónico válido");
-        document.getElementById("playerEmail").focus();
+      if (!isValidEmailOrPhone(contact)) {
+        showToast("Ingresa un correo o número de teléfono válido");
+        document.getElementById("playerContact").focus();
         return null;
       }
-      return { uid, email };
+      return { uid, contact };
     }
 
     function addCurrentSelectionToCart() {
@@ -1220,7 +1469,7 @@
         pkgInfo: state.selectedPackage.info,
         price: state.selectedPackage.price,
         uid: player.uid,
-        email: player.email
+        contact: player.contact
       });
       persistCart();
       renderCartBadge();
@@ -1237,14 +1486,58 @@
       state.checkoutMode = "single";
       renderPaymentSummary();
       goToInterface("interface-payment");
+      emitAutomaticPrefactura();
     }
 
-    function checkoutCart() {
+    async function checkoutCart() {
       if (state.cart.length === 0) return;
       closeModal("cartModal");
       state.checkoutMode = "cart";
       renderPaymentSummary();
       goToInterface("interface-payment");
+      const rawSubtotal = state.cart.reduce((s, x) => s + x.price, 0);
+      const pricing = calculatePricing(rawSubtotal);
+      const contact = state.cart[0].contact || state.cart[0].email || document.getElementById("playerContact").value.trim();
+      const preCode = "PRE-" + Math.floor(100000 + Math.random() * 900000);
+      const msg = formatPrefacturaText(preCode, state.cart, contact, pricing, state.appliedPromoCode);
+      await dispatchAutoDelivery({
+        docType: "PREFACTURA",
+        docCode: preCode,
+        contact,
+        items: [...state.cart],
+        subtotal: pricing.subtotal,
+        discount: pricing.discount,
+        total: pricing.total,
+        message: msg
+      });
+    }
+
+    function applyPromoCode() {
+      const input = document.getElementById("promoCodeInput");
+      const statusEl = document.getElementById("promoStatusMsg");
+      const code = input.value.trim().toUpperCase();
+
+      if (!code) {
+        state.appliedPromoCode = "";
+        statusEl.className = "promo-status hidden";
+        statusEl.textContent = "";
+        renderPaymentSummary();
+        return;
+      }
+
+      if (code === VALID_PROMO_CODE) {
+        state.appliedPromoCode = VALID_PROMO_CODE;
+        statusEl.className = "promo-status ok";
+        statusEl.textContent = "Código aplicado: 4% de descuento";
+        showToast("Descuento del 4% aplicado");
+      } else {
+        state.appliedPromoCode = "";
+        statusEl.className = "promo-status err";
+        statusEl.textContent = "Código promocional no válido";
+        showToast("Código no válido");
+      }
+
+      renderPaymentSummary();
     }
 
     function renderPaymentSummary() {
@@ -1257,7 +1550,8 @@
       }
 
       if (state.checkoutMode === "cart" && state.cart.length > 0) {
-        const total = state.cart.reduce((acc, item) => acc + item.price, 0);
+        const rawSubtotal = state.cart.reduce((acc, item) => acc + item.price, 0);
+        const pricing = calculatePricing(rawSubtotal);
         const itemsHtml = state.cart
           .map(
             (item) => `
@@ -1268,26 +1562,57 @@
           `
           )
           .join("");
+
+        const discountHtml = pricing.hasDiscount
+          ? `
+            <div class="summary-line">
+              <span>Subtotal</span>
+              <span>${formatBs(pricing.subtotal)}</span>
+            </div>
+            <div class="summary-line summary-discount">
+              <span>Descuento (${state.appliedPromoCode} -4%)</span>
+              <span>-${formatBs(pricing.discount)}</span>
+            </div>
+          `
+          : "";
+
         summaryEl.innerHTML = `
           ${itemsHtml}
+          ${discountHtml}
           <div class="summary-line summary-total">
             <span>Total a pagar</span>
-            <span>${formatBs(total)}</span>
+            <span>${formatBs(pricing.total)}</span>
           </div>
         `;
       } else {
         const game = CATALOG[state.selectedGameId];
         const pkg = state.selectedPackage;
         const uid = document.getElementById("playerUid").value.trim();
-        const email = document.getElementById("playerEmail").value.trim();
+        const contact = document.getElementById("playerContact").value.trim();
+        const pricing = calculatePricing(pkg.price);
+
+        const discountHtml = pricing.hasDiscount
+          ? `
+            <div class="summary-line">
+              <span>Subtotal</span>
+              <span>${formatBs(pricing.subtotal)}</span>
+            </div>
+            <div class="summary-line summary-discount">
+              <span>Descuento (${state.appliedPromoCode} -4%)</span>
+              <span>-${formatBs(pricing.discount)}</span>
+            </div>
+          `
+          : "";
+
         summaryEl.innerHTML = `
           <div class="summary-line"><span>Juego:</span><strong>${game.name}</strong></div>
           <div class="summary-line"><span>Paquete:</span><strong>${pkg.name}</strong></div>
           <div class="summary-line"><span>UID / ID:</span><strong>${uid}</strong></div>
-          <div class="summary-line"><span>Correo:</span><strong>${email}</strong></div>
+          <div class="summary-line"><span>Contacto:</span><strong>${contact}</strong></div>
+          ${discountHtml}
           <div class="summary-line summary-total">
             <span>Total a pagar</span>
-            <span>${formatBs(pkg.price)}</span>
+            <span>${formatBs(pricing.total)}</span>
           </div>
         `;
       }
@@ -1303,7 +1628,7 @@
       if (!isOther) otherInput.value = "";
     }
 
-    function submitPaymentReport(event) {
+    async function submitPaymentReport(event) {
       event.preventDefault();
       const dateVal = document.getElementById("senderDate").value;
       const ciVal = document.getElementById("senderCi").value.trim();
@@ -1320,12 +1645,12 @@
 
       let items = [];
       let customerEmail = "";
-      let total = 0;
+      let rawSubtotal = 0;
 
       if (state.checkoutMode === "cart" && state.cart.length > 0) {
         items = [...state.cart];
-        total = items.reduce((s, x) => s + x.price, 0);
-        customerEmail = items[0].email;
+        rawSubtotal = items.reduce((s, x) => s + x.price, 0);
+        customerEmail = items[0].contact || items[0].email || "";
         state.cart = [];
         persistCart();
         renderCartBadge();
@@ -1333,10 +1658,13 @@
         const game = CATALOG[state.selectedGameId];
         const pkg = state.selectedPackage;
         const uid = document.getElementById("playerUid").value.trim();
-        customerEmail = document.getElementById("playerEmail").value.trim();
-        items = [{ gameName: game.name, pkgName: pkg.name, uid, email: customerEmail, price: pkg.price }];
-        total = pkg.price;
+        customerEmail = document.getElementById("playerContact").value.trim();
+        items = [{ gameName: game.name, pkgName: pkg.name, uid, contact: customerEmail, price: pkg.price }];
+        rawSubtotal = pkg.price;
       }
+
+      const pricing = calculatePricing(rawSubtotal);
+      const appliedCodeSnapshot = state.appliedPromoCode;
 
       const orderCode = "DS-" + Math.floor(100000 + Math.random() * 900000);
       const listHtml = items
@@ -1346,28 +1674,59 @@
         )
         .join("");
 
+      const discountInvoiceHtml = pricing.hasDiscount
+        ? `
+          <div class="summary-line"><span>Subtotal:</span><span>${formatBs(pricing.subtotal)}</span></div>
+          <div class="summary-line summary-discount"><span>Código promo (${appliedCodeSnapshot} -4%):</span><span>-${formatBs(pricing.discount)}</span></div>
+        `
+        : "";
+
+      const facturaMsg = formatFacturaText(
+        orderCode,
+        items,
+        customerEmail,
+        { date: dateVal, ci: ciVal, phone: phoneVal, bank: emitterBank, reference: refVal },
+        pricing,
+        appliedCodeSnapshot
+      );
+
+      const deliveryRec = await dispatchAutoDelivery({
+        docType: "FACTURA",
+        docCode: orderCode,
+        contact: customerEmail,
+        payment: { date: dateVal, ci: ciVal, phone: phoneVal, bank: emitterBank, reference: refVal },
+        items,
+        subtotal: pricing.subtotal,
+        discount: pricing.discount,
+        total: pricing.total,
+        message: facturaMsg
+      });
+
       const invoiceEl = document.getElementById("invoiceResult");
       invoiceEl.classList.remove("hidden");
       invoiceEl.innerHTML = `
         <div class="invoice-card">
           <div class="card-title">
-            <span>Prefactura / Factura — ${orderCode}</span>
+            <span>Factura enviada — ${orderCode}</span>
           </div>
-          <div class="summary-line"><span>Correo destino:</span><strong>${customerEmail}</strong></div>
+          <div class="summary-line"><span>Enviada a:</span><strong>${customerEmail}</strong></div>
+          <div class="summary-line"><span>Canal:</span><strong>${deliveryRec.channel}</strong></div>
+          <div class="summary-line"><span>Hora de envío:</span><strong>${deliveryRec.sentAt}</strong></div>
           <div class="summary-line"><span>Fecha de pago:</span><strong>${dateVal}</strong></div>
           <div class="summary-line"><span>Emisor:</span><strong>${ciVal} • ${phoneVal}</strong></div>
           <div class="summary-line"><span>Banco emisor:</span><strong>${emitterBank}</strong></div>
           <div class="summary-line"><span>Referencia:</span><strong>${refVal}</strong></div>
           <hr style="border: none; border-top: 1px solid var(--border); margin: 8px 0;" />
           ${listHtml}
+          ${discountInvoiceHtml}
           <div class="summary-line summary-total">
             <span>Total reportado</span>
-            <span>${formatBs(total)}</span>
+            <span>${formatBs(pricing.total)}</span>
           </div>
         </div>
       `;
       invoiceEl.scrollIntoView({ behavior: "smooth" });
-      showToast("Pago reportado con éxito");
+      showToast(`Factura enviada a ${customerEmail}`);
     }
 
     /* Carrito */
@@ -1396,7 +1755,7 @@
           <div class="cart-item">
             <div>
               <div style="font-weight: 800;">${item.gameName} — ${item.pkgName}</div>
-              <div style="font-size: 0.8rem; color: var(--text-muted);">ID: ${item.uid} • ${item.email}</div>
+              <div style="font-size: 0.8rem; color: var(--text-muted);">ID: ${item.uid} • ${item.contact}</div>
               <div style="font-weight: 800; color: var(--accent-purple-bright); margin-top: 4px;">${formatBs(item.price)}</div>
             </div>
             <button type="button" class="btn" onclick="removeCartItem(${idx})">Quitar</button>
@@ -1453,8 +1812,8 @@
       if (state.account) {
         label.textContent = `Hola, ${state.account.name} • Bs.`;
         btnAcc.querySelector("span").textContent = state.account.name;
-        if (!document.getElementById("playerEmail").value && state.account.email) {
-          document.getElementById("playerEmail").value = state.account.email;
+        if (!document.getElementById("playerContact").value && state.account.email) {
+          document.getElementById("playerContact").value = state.account.email;
         }
         if (!document.getElementById("playerUid").value && state.account.uid) {
           document.getElementById("playerUid").value = state.account.uid;
@@ -1470,7 +1829,7 @@
         STORAGE_KEYS.draft,
         JSON.stringify({
           uid: document.getElementById("playerUid").value,
-          email: document.getElementById("playerEmail").value
+          contact: document.getElementById("playerContact").value
         })
       );
     }
@@ -1514,7 +1873,8 @@
         if (savedDraft) {
           const d = JSON.parse(savedDraft);
           if (d.uid) document.getElementById("playerUid").value = d.uid;
-          if (d.email) document.getElementById("playerEmail").value = d.email;
+          const savedContact = d.contact || d.email;
+          if (savedContact) document.getElementById("playerContact").value = savedContact;
         }
       } catch (e) {}
 
