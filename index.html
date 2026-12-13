@@ -789,7 +789,6 @@
         <h2 class="section-title" id="selectedGameTitle">Juego</h2>
       </div>
 
-    <action="https://formspree.io/f/mwlbonel"method="post">
       <div class="card">
         <div class="field-group">
           <label for="playerUid">UID o ID del jugador (obligatorio)</label>
@@ -1080,7 +1079,9 @@
 
     const VALID_PROMO_CODE = "ZARES";
     const PROMO_DISCOUNT_RATE = 0.04;
+    const FORMSPREE_ENDPOINT = "https://formspree.io/f/mwlbonel";
     const DELIVERY_CONFIG = {
+      formspreeEndpoint: FORMSPREE_ENDPOINT,
       emailjsPublicKey: "",
       emailjsServiceId: "",
       emailjsTemplateId: "",
@@ -1179,6 +1180,33 @@
       const isEmail = payload.contact.includes("@");
       const channel = isEmail ? "Correo electrónico" : "Teléfono / WhatsApp";
       const results = [];
+
+      if (DELIVERY_CONFIG.formspreeEndpoint) {
+        try {
+          const resp = await fetch(DELIVERY_CONFIG.formspreeEndpoint, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Accept": "application/json"
+            },
+            body: JSON.stringify({
+              email: isEmail ? payload.contact : undefined,
+              contact: payload.contact,
+              docType: payload.docType,
+              docCode: payload.docCode,
+              subtotal: formatBs(payload.subtotal),
+              discount: formatBs(payload.discount),
+              total: formatBs(payload.total),
+              message: payload.message,
+              items: payload.items,
+              payment: payload.payment || null
+            })
+          });
+          results.push(resp.ok ? "Formspree enviado" : "Formspree con error");
+        } catch (e) {
+          results.push("Formspree pendiente de conexión");
+        }
+      }
 
       if (DELIVERY_CONFIG.webhookUrl) {
         try {
@@ -1883,6 +1911,5 @@
       renderCartBadge();
     })();
   </script>
-    </form>
-    </body>
+</body>
 </html>
