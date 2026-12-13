@@ -1,0 +1,1915 @@
+<!DOCTYPE html>
+<html lang="es" data-theme="dark">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Drop Shop — Recargas y Servicios Gamer</title>
+  <style>
+    :root {
+      --bg-main: #06060b;
+      --bg-elevated: #0d0e1a;
+      --bg-card: #121426;
+      --bg-card-hover: #181b33;
+      --bg-input: #0a0b15;
+      --border: #24284d;
+      --border-strong: #3c427a;
+      --text-main: #f3f5ff;
+      --text-muted: #9aa2c8;
+      --accent-blue: #2563eb;
+      --accent-blue-bright: #3b82f6;
+      --accent-purple: #7c3aed;
+      --accent-purple-bright: #9333ea;
+      --danger: #ff4d4f;
+      --danger-bg: rgba(255, 77, 79, 0.12);
+      --danger-border: rgba(255, 77, 79, 0.45);
+      --success: #22c55e;
+      --shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
+      --radius-lg: 18px;
+      --radius-md: 13px;
+      --radius-sm: 9px;
+    }
+
+    html[data-theme="light"] {
+      --bg-main: #f3f6ff;
+      --bg-elevated: #ffffff;
+      --bg-card: #ffffff;
+      --bg-card-hover: #eef2ff;
+      --bg-input: #f8faff;
+      --border: #d2dbf7;
+      --border-strong: #93a8e8;
+      --text-main: #0c1229;
+      --text-muted: #4b567a;
+      --accent-blue: #1d4ed8;
+      --accent-blue-bright: #2563eb;
+      --accent-purple: #6d28d9;
+      --accent-purple-bright: #7c3aed;
+      --danger: #dc2626;
+      --danger-bg: rgba(220, 38, 38, 0.08);
+      --danger-border: rgba(220, 38, 38, 0.35);
+      --success: #16a34a;
+      --shadow: 0 10px 26px rgba(29, 78, 216, 0.1);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 12% 8%, rgba(124, 58, 237, 0.18), transparent 42%),
+        radial-gradient(circle at 88% 12%, rgba(37, 99, 235, 0.2), transparent 45%),
+        var(--bg-main);
+      color: var(--text-main);
+      min-height: 100vh;
+      line-height: 1.45;
+      transition: background-color 0.2s ease, color 0.2s ease;
+    }
+
+    .app-container {
+      max-width: 680px;
+      margin: 0 auto;
+      padding: 16px 14px 48px;
+    }
+
+    /* Header principal */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 12px 14px;
+      box-shadow: var(--shadow);
+      margin-bottom: 12px;
+      position: sticky;
+      top: 10px;
+      z-index: 20;
+      backdrop-filter: blur(10px);
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      cursor: pointer;
+      min-width: 0;
+    }
+
+    .brand-avatar {
+      width: 48px;
+      height: 48px;
+      border-radius: 14px;
+      background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue));
+      padding: 2px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    .brand-avatar svg {
+      width: 100%;
+      height: 100%;
+      border-radius: 12px;
+      display: block;
+    }
+
+    .brand-title {
+      font-size: 1.12rem;
+      font-weight: 800;
+      letter-spacing: 0.2px;
+      background: linear-gradient(90deg, var(--accent-blue-bright), var(--accent-purple-bright));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      white-space: nowrap;
+    }
+
+    .brand-sub {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .btn {
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      border-radius: var(--radius-sm);
+      padding: 9px 12px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+      text-decoration: none;
+    }
+
+    .btn:hover {
+      background: var(--bg-card-hover);
+      border-color: var(--border-strong);
+    }
+
+    .btn:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+      border: none;
+      color: #ffffff;
+    }
+
+    .btn-primary:hover {
+      filter: brightness(1.08);
+    }
+
+    .btn-outline-accent {
+      border-color: var(--accent-purple-bright);
+      color: var(--text-main);
+      background: rgba(124, 58, 237, 0.12);
+    }
+
+    .cart-badge {
+      background: linear-gradient(135deg, var(--accent-purple-bright), var(--accent-blue-bright));
+      color: #fff;
+      font-size: 0.74rem;
+      font-weight: 800;
+      padding: 1px 7px;
+      border-radius: 999px;
+      min-width: 20px;
+      text-align: center;
+    }
+
+    /* Invitación compacta al canal de WhatsApp */
+    .wa-banner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      background: linear-gradient(135deg, rgba(37, 99, 235, 0.16), rgba(124, 58, 237, 0.16));
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 10px 13px;
+      margin-bottom: 16px;
+      text-decoration: none;
+      color: var(--text-main);
+      transition: border-color 0.15s ease, transform 0.12s ease;
+    }
+
+    .wa-banner:hover {
+      border-color: var(--accent-blue-bright);
+      transform: translateY(-1px);
+    }
+
+    .wa-banner-text {
+      font-size: 0.84rem;
+      font-weight: 700;
+    }
+
+    .wa-banner-sub {
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .wa-banner-cta {
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+      color: #fff;
+      font-size: 0.78rem;
+      font-weight: 800;
+      padding: 6px 11px;
+      border-radius: 999px;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    /* Secciones / Interfaces */
+    .interface-section {
+      display: none;
+      animation: fadeIn 0.2s ease;
+    }
+
+    .interface-section.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .section-header-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 14px;
+    }
+
+    .section-title {
+      font-size: 1.15rem;
+      font-weight: 800;
+    }
+
+    /* 1ra Interfaz: Juegos */
+    .games-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 12px;
+    }
+
+    .game-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      cursor: pointer;
+      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
+      box-shadow: var(--shadow);
+    }
+
+    .game-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent-purple-bright);
+      background: var(--bg-card-hover);
+    }
+
+    .game-card-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+      min-width: 0;
+    }
+
+    .game-icon-box {
+      width: 56px;
+      height: 56px;
+      border-radius: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 900;
+      font-size: 1.05rem;
+      color: #fff;
+      flex-shrink: 0;
+      letter-spacing: -0.5px;
+    }
+
+    .game-bs {
+      background: linear-gradient(135deg, #4c1d95, #2563eb);
+    }
+
+    .game-ff {
+      background: linear-gradient(135deg, #1d4ed8, #7c3aed);
+    }
+
+    .game-pubg {
+      background: linear-gradient(135deg, #5b21b6, #1e40af);
+    }
+
+    .game-name {
+      font-size: 1.05rem;
+      font-weight: 800;
+      margin-bottom: 3px;
+    }
+
+    .game-desc {
+      font-size: 0.84rem;
+      color: var(--text-muted);
+    }
+
+    .game-arrow {
+      font-size: 1.2rem;
+      font-weight: 700;
+      color: var(--accent-blue-bright);
+      flex-shrink: 0;
+    }
+
+    /* Tarjetas y formularios */
+    .card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-lg);
+      padding: 16px;
+      box-shadow: var(--shadow);
+      margin-bottom: 14px;
+    }
+
+    .card-title {
+      font-size: 0.98rem;
+      font-weight: 700;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .field-group {
+      margin-bottom: 12px;
+    }
+
+    .field-group:last-child {
+      margin-bottom: 0;
+    }
+
+    label {
+      display: block;
+      font-size: 0.85rem;
+      font-weight: 700;
+      margin-bottom: 6px;
+      color: var(--text-main);
+    }
+
+    .input-control,
+    select.input-control {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-sm);
+      padding: 11px 12px;
+      font-size: 0.94rem;
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .input-control:focus,
+    select.input-control:focus {
+      border-color: var(--accent-blue-bright);
+    }
+
+    .promo-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    .promo-row .input-control {
+      flex: 1;
+      text-transform: uppercase;
+    }
+
+    .promo-status {
+      font-size: 0.8rem;
+      margin-top: 6px;
+      font-weight: 600;
+    }
+
+    .promo-status.ok {
+      color: var(--success);
+    }
+
+    .promo-status.err {
+      color: var(--danger);
+    }
+
+    .uid-warning {
+      margin-top: 7px;
+      padding: 9px 11px;
+      border-radius: var(--radius-sm);
+      background: var(--danger-bg);
+      border: 1px solid var(--danger-border);
+      color: var(--danger);
+      font-size: 0.78rem;
+      font-weight: 800;
+      letter-spacing: 0.15px;
+      line-height: 1.35;
+    }
+
+    /* Tabs de categoría (ej. Diamantes / Membresías en Free Fire) */
+    .category-tabs {
+      display: flex;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+
+    .tab-btn {
+      padding: 8px 14px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text-muted);
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn.active {
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+      color: #fff;
+      border-color: transparent;
+    }
+
+    /* Paquetes */
+    .packages-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+    }
+
+    @media (max-width: 430px) {
+      .packages-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .pkg-card {
+      background: var(--bg-input);
+      border: 1.5px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      cursor: pointer;
+      transition: border-color 0.15s ease, transform 0.12s ease, background 0.15s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 8px;
+      text-align: left;
+    }
+
+    .pkg-card:hover {
+      border-color: var(--accent-blue-bright);
+      background: var(--bg-card-hover);
+    }
+
+    .pkg-card.selected {
+      border-color: var(--accent-purple-bright);
+      background: rgba(124, 58, 237, 0.14);
+      box-shadow: 0 0 0 1px var(--accent-purple-bright);
+    }
+
+    .pkg-top {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .pkg-tag {
+      font-size: 0.7rem;
+      font-weight: 800;
+      padding: 2px 7px;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, 0.18);
+      color: var(--accent-blue-bright);
+    }
+
+    .pkg-name {
+      font-size: 0.95rem;
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .pkg-info {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .pkg-price {
+      font-size: 1rem;
+      font-weight: 900;
+      color: var(--accent-purple-bright);
+    }
+
+    /* Receptor Pago Móvil */
+    .receiver-box {
+      background: var(--bg-input);
+      border: 1px dashed var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      display: grid;
+      gap: 8px;
+    }
+
+    .receiver-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.9rem;
+    }
+
+    .receiver-label {
+      color: var(--text-muted);
+      font-size: 0.82rem;
+    }
+
+    .receiver-val {
+      font-weight: 800;
+      color: var(--text-main);
+    }
+
+    .copy-mini {
+      padding: 4px 9px;
+      font-size: 0.75rem;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      cursor: pointer;
+      font-weight: 700;
+    }
+
+    .copy-mini:hover {
+      border-color: var(--accent-blue-bright);
+    }
+
+    .summary-box {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 12px;
+      margin-bottom: 14px;
+    }
+
+    .summary-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 0.88rem;
+      margin-bottom: 6px;
+    }
+
+    .summary-line:last-child {
+      margin-bottom: 0;
+    }
+
+    .summary-discount {
+      color: var(--success);
+      font-weight: 700;
+    }
+
+    .summary-total {
+      font-size: 1.05rem;
+      font-weight: 900;
+      padding-top: 8px;
+      margin-top: 6px;
+      border-top: 1px solid var(--border);
+      color: var(--accent-blue-bright);
+    }
+
+    /* Modales / Paneles auxiliares (Cuenta y Carrito) */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 14px;
+      z-index: 50;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-panel {
+      width: 100%;
+      max-width: 500px;
+      max-height: 88vh;
+      overflow-y: auto;
+      background: var(--bg-elevated);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-lg);
+      padding: 18px;
+      box-shadow: var(--shadow);
+    }
+
+    .modal-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .cart-item {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: var(--radius-md);
+      padding: 11px;
+      margin-bottom: 10px;
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .invoice-card {
+      background: var(--bg-input);
+      border: 1px solid var(--accent-purple-bright);
+      border-radius: var(--radius-md);
+      padding: 14px;
+      margin-top: 14px;
+    }
+
+    .toast {
+      position: fixed;
+      bottom: 18px;
+      left: 50%;
+      transform: translateX(-50%) translateY(20px);
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+      color: #fff;
+      padding: 10px 16px;
+      border-radius: 999px;
+      font-size: 0.86rem;
+      font-weight: 700;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s ease, transform 0.2s ease;
+      z-index: 80;
+      box-shadow: var(--shadow);
+      white-space: nowrap;
+    }
+
+    .toast.show {
+      opacity: 1;
+      transform: translateX(-50%) translateY(0);
+    }
+
+    .hidden {
+      display: none !important;
+    }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <!-- CABECERA PRINCIPAL -->
+    <header class="topbar">
+      <div class="brand" onclick="goToInterface('interface-games')">
+        <div class="brand-avatar" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="64" height="64" rx="14" fill="#13162d"/>
+            <path d="M12 22C16 10 48 10 52 22H12Z" fill="#7c3aed"/>
+            <path d="M32 13V34M22 22L32 34M42 22L32 34" stroke="#93c5fd" stroke-width="2" stroke-linecap="round"/>
+            <rect x="19" y="34" width="26" height="20" rx="5" fill="#2563eb" stroke="#e0e7ff" stroke-width="2"/>
+            <path d="M25 41H39M28 41L30 48H37L39 43H29" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">Drop Shop</div>
+          <div class="brand-sub" id="headerAccountLabel">Precios en Bs. • Pago Móvil</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="btn" id="btnOpenAccount" onclick="openModal('accountModal')">
+          <span>Cuenta</span>
+        </button>
+        <button type="button" class="btn btn-outline-accent" id="btnOpenCart" onclick="openModal('cartModal')">
+          <span>Carrito</span>
+          <span class="cart-badge" id="cartCount">0</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 1RA INTERFAZ: SELECCIÓN DE JUEGO -->
+    <section id="interface-games" class="interface-section active">
+      <a
+        href="https://whatsapp.com/channel/0029Vb8mogQGpLHQm5Dm3l2z"
+        target="_blank"
+        rel="noopener noreferrer"
+        class="wa-banner"
+      >
+        <div>
+          <div class="wa-banner-text">Únete al canal oficial de Drop Shop en WhatsApp</div>
+          <div class="wa-banner-sub">Novedades, promos y avisos de recargas</div>
+        </div>
+        <span class="wa-banner-cta">Ir al canal ›</span>
+      </a>
+
+      <div class="section-header-row">
+        <h1 class="section-title">Selecciona tu juego</h1>
+      </div>
+
+      <div class="games-grid">
+        <div class="game-card" onclick="selectGame('blood-strike')">
+          <div class="game-card-left">
+            <div class="game-icon-box game-bs">BS</div>
+            <div>
+              <div class="game-name">Blood Strike</div>
+              <div class="game-desc">Recarga de oros directos a tu cuenta en Bolívares.</div>
+            </div>
+          </div>
+          <div class="game-arrow">›</div>
+        </div>
+
+        <div class="game-card" onclick="selectGame('free-fire')">
+          <div class="game-card-left">
+            <div class="game-icon-box game-ff">FF</div>
+            <div>
+              <div class="game-name">Free Fire</div>
+              <div class="game-desc">Diamantes y membresías disponibles en Bolívares.</div>
+            </div>
+          </div>
+          <div class="game-arrow">›</div>
+        </div>
+
+        <div class="game-card" onclick="selectGame('pubg-mobile')">
+          <div class="game-card-left">
+            <div class="game-icon-box game-pubg">PUBG</div>
+            <div>
+              <div class="game-name">PUBG Mobile</div>
+              <div class="game-desc">Paquetes de UC directos al ID del jugador en Bolívares.</div>
+            </div>
+          </div>
+          <div class="game-arrow">›</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2DA INTERFAZ: DATOS DEL JUGADOR Y SELECCIÓN DE PAQUETE -->
+    <section id="interface-package" class="interface-section">
+      <div class="section-header-row">
+        <button type="button" class="btn" onclick="goToInterface('interface-games')">← Juegos</button>
+        <h2 class="section-title" id="selectedGameTitle">Juego</h2>
+      </div>
+
+      <div class="card">
+        <div class="field-group">
+          <label for="playerUid">UID o ID del jugador (obligatorio)</label>
+          <input
+            type="text"
+            id="playerUid"
+            class="input-control"
+            placeholder="Ej. 1234567890"
+            oninput="saveDraftPlayerData()"
+          />
+          <div class="uid-warning">
+            (VERIFIQUE SU UID O ID ESTE CORRECTO YA QUE NO NOS HACEMOS RESPONSABLES DE SUS ERRORES)
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="playerContact">Correo o número de teléfono para prefactura y factura (obligatorio)</label>
+          <input
+            type="text"
+            id="playerContact"
+            class="input-control"
+            placeholder="correo@ejemplo.com o 04120000000"
+            oninput="saveDraftPlayerData()"
+          />
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Selecciona un paquete o servicio</span>
+          <span id="selectedPkgPricePreview" style="font-size: 0.88rem; color: var(--accent-blue-bright);"></span>
+        </div>
+
+        <div id="categoryTabs" class="category-tabs hidden"></div>
+        <div id="packagesGrid" class="packages-grid"></div>
+      </div>
+
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <button type="button" class="btn" style="flex: 1;" onclick="addCurrentSelectionToCart()">
+          Agregar al carrito
+        </button>
+        <button type="button" class="btn btn-primary" style="flex: 1.3;" onclick="proceedToPaymentFromPackage()">
+          Ir al pago ›
+        </button>
+      </div>
+      <div id="autoPrefacturaBox" class="invoice-card hidden"></div>
+    </section>
+
+    <!-- 3RA INTERFAZ: INTERFAZ DE PAGO (RECEPTOR, CÓDIGO PROMO Y EMISOR) -->
+    <section id="interface-payment" class="interface-section">
+      <div class="section-header-row">
+        <button type="button" class="btn" onclick="goToInterface('interface-package')">← Paquetes</button>
+        <h2 class="section-title">Pago Móvil</h2>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Resumen del pedido</div>
+        <div id="paymentOrderSummary" class="summary-box"></div>
+
+        <div class="field-group" style="margin-bottom: 14px;">
+          <label for="promoCodeInput">Código promocional (opcional)</label>
+          <div class="promo-row">
+            <input
+              type="text"
+              id="promoCodeInput"
+              class="input-control"
+              placeholder="Ingresa tu código"
+              autocomplete="off"
+            />
+            <button type="button" class="btn btn-outline-accent" onclick="applyPromoCode()">
+              Aplicar
+            </button>
+          </div>
+          <div id="promoStatusMsg" class="promo-status hidden"></div>
+        </div>
+
+        <div class="card-title">Datos del receptor (Pago Móvil)</div>
+        <div class="receiver-box">
+          <div class="receiver-row">
+            <div>
+              <div class="receiver-label">Banco</div>
+              <div class="receiver-val">0105 - Mercantil</div>
+            </div>
+            <button type="button" class="copy-mini" onclick="copyText('0105')">Copiar 0105</button>
+          </div>
+          <div class="receiver-row">
+            <div>
+              <div class="receiver-label">Teléfono</div>
+              <div class="receiver-val">04126957124</div>
+            </div>
+            <button type="button" class="copy-mini" onclick="copyText('04126957124')">Copiar</button>
+          </div>
+          <div class="receiver-row">
+            <div>
+              <div class="receiver-label">Cédula / RIF</div>
+              <div class="receiver-val">V-33834432</div>
+            </div>
+            <button type="button" class="copy-mini" onclick="copyText('V-33834432')">Copiar</button>
+          </div>
+        </div>
+      </div>
+
+      <form id="paymentReportForm" class="card" onsubmit="submitPaymentReport(event)">
+        <div class="card-title">Datos del emisor</div>
+
+        <div class="field-group">
+          <label for="senderDate">Fecha de pago</label>
+          <input type="date" id="senderDate" class="input-control" required />
+        </div>
+
+        <div class="field-group">
+          <label for="senderCi">CI de emisor</label>
+          <input type="text" id="senderCi" class="input-control" placeholder="Ej. V-12345678" required />
+        </div>
+
+        <div class="field-group">
+          <label for="senderPhone">Teléfono de emisor</label>
+          <input type="tel" id="senderPhone" class="input-control" placeholder="Ej. 04141234567" required />
+        </div>
+
+        <div class="field-group">
+          <label for="senderBank">Banco de emisor</label>
+          <select id="senderBank" class="input-control" onchange="toggleOtherBankInput()" required>
+            <option value="">Selecciona tu banco</option>
+            <option value="0102 - Banco de Venezuela">0102 - Banco de Venezuela</option>
+            <option value="0105 - Banco Mercantil">0105 - Banco Mercantil</option>
+            <option value="0108 - BBVA Provincial">0108 - BBVA Provincial</option>
+            <option value="0114 - Bancaribe">0114 - Bancaribe</option>
+            <option value="0134 - Banesco">0134 - Banesco</option>
+            <option value="0163 - Banco del Tesoro">0163 - Banco del Tesoro</option>
+            <option value="0172 - Bancamiga">0172 - Bancamiga</option>
+            <option value="0191 - BNC">0191 - BNC</option>
+            <option value="otro">Otro banco</option>
+          </select>
+        </div>
+
+        <div class="field-group hidden" id="otherBankGroup">
+          <label for="otherBankName">Nombre de otro banco</label>
+          <input
+            type="text"
+            id="otherBankName"
+            class="input-control"
+            placeholder="Escribe el nombre del banco donde realizaste el pago"
+          />
+        </div>
+
+        <div class="field-group">
+          <label for="paymentReference">Referencia</label>
+          <input
+            type="text"
+            id="paymentReference"
+            class="input-control"
+            placeholder="Número de referencia del pago"
+            required
+          />
+        </div>
+
+        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px; font-size: 0.96rem;">
+          Pago realizado
+        </button>
+      </form>
+
+      <div id="invoiceResult" class="hidden"></div>
+    </section>
+  </div>
+
+  <!-- MODAL DE CUENTA (REGISTRO / INICIO + TEMA CLARO U OSCURO) -->
+  <div id="accountModal" class="modal-backdrop" onclick="backdropClose(event, 'accountModal')">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h3 class="section-title">Perfil y tema</h3>
+        <button type="button" class="btn" onclick="closeModal('accountModal')">✕</button>
+      </div>
+
+      <div class="card" style="margin-bottom: 14px;">
+        <div class="card-title">Apariencia de la tienda</div>
+        <div style="display: flex; gap: 10px;">
+          <button type="button" class="btn" style="flex: 1;" id="themeDarkBtn" onclick="setTheme('dark')">
+            Tema oscuro
+          </button>
+          <button type="button" class="btn" style="flex: 1;" id="themeLightBtn" onclick="setTheme('light')">
+            Tema claro
+          </button>
+        </div>
+      </div>
+
+      <div class="card" style="margin-bottom: 0;">
+        <div class="card-title" id="accountFormTitle">Registro / Cuenta de usuario</div>
+        <form id="accountForm" onsubmit="saveAccount(event)">
+          <div class="field-group">
+            <label for="accName">Nombre o apodo</label>
+            <input type="text" id="accName" class="input-control" placeholder="Tu nombre o apodo" required />
+          </div>
+          <div class="field-group">
+            <label for="accEmail">Correo o número de teléfono</label>
+            <input type="text" id="accEmail" class="input-control" placeholder="correo@ejemplo.com o 04120000000" required />
+          </div>
+          <div class="field-group">
+            <label for="accDefaultUid">UID / ID por defecto (opcional)</label>
+            <input type="text" id="accDefaultUid" class="input-control" placeholder="Tu ID de jugador" />
+          </div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="submit" class="btn btn-primary" style="flex: 1;">Guardar cuenta</button>
+            <button type="button" class="btn" onclick="logoutAccount()">Cerrar sesión</button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL DE CARRITO -->
+  <div id="cartModal" class="modal-backdrop" onclick="backdropClose(event, 'cartModal')">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h3 class="section-title">Tu carrito</h3>
+        <button type="button" class="btn" onclick="closeModal('cartModal')">✕</button>
+      </div>
+      <div id="cartItemsContainer"></div>
+      <div id="cartFooterActions" style="margin-top: 12px;"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
+
+  <script>
+    const CATALOG = {
+      "blood-strike": {
+        name: "Blood Strike",
+        categories: [
+          {
+            id: "oros",
+            label: "Oros",
+            items: [
+              { id: "bs-105", name: "100 +5 Extra", info: "Entrega directa por ID", price: 930 },
+              { id: "bs-320", name: "300 +20 Extra", info: "Entrega directa por ID", price: 2730 },
+              { id: "bs-540", name: "500 +40 Extra", info: "Entrega directa por ID", price: 4180 },
+              { id: "bs-1100", name: "1000 +100 Extra", info: "Entrega directa por ID", price: 8580 },
+              { id: "bs-2260", name: "2000 +260 Extra", info: "Entrega directa por ID", price: 16780 },
+              { id: "bs-5800", name: "5000 +800 Extra", info: "Entrega directa por ID", price: 43080 }
+            ]
+          }
+        ]
+      },
+      "free-fire": {
+        name: "Free Fire",
+        categories: [
+          {
+            id: "diamantes",
+            label: "Diamantes",
+            items: [
+              { id: "ff-110", name: "100 +10 Extra", info: "Recarga directa por UID", price: 950 },
+              { id: "ff-341", name: "310 +31 Extra", info: "Recarga directa por UID", price: 2620 },
+              { id: "ff-572", name: "520 +52 Extra", info: "Recarga directa por UID", price: 4220 },
+              { id: "ff-1166", name: "1060 +106 Extra", info: "Recarga directa por UID", price: 7850 },
+              { id: "ff-2378", name: "2160 +218 Extra", info: "Recarga directa por UID", price: 15550 },
+              { id: "ff-6160", name: "5600 +560 Extra", info: "Recarga directa por UID", price: 38150 }
+            ]
+          },
+          {
+            id: "membresias",
+            label: "Membresías",
+            items: [
+              { id: "ff-basica", name: "Tarjeta Básica", info: "Membresía activa por UID", price: 950 },
+              { id: "ff-semanal", name: "Tarjeta Semanal", info: "7 días de beneficios diarios", price: 2850 },
+              { id: "ff-mensual", name: "Tarjeta Mensual", info: "30 días de beneficios diarios", price: 11650 }
+            ]
+          }
+        ]
+      },
+      "pubg-mobile": {
+        name: "PUBG Mobile",
+        categories: [
+          {
+            id: "uc",
+            label: "UC",
+            items: [
+              { id: "pubg-60", name: "60 UC", info: "Recarga directa por ID", price: 1340 },
+              { id: "pubg-325", name: "300 +25 Extra UC", info: "Recarga directa por ID", price: 5730 },
+              { id: "pubg-660", name: "600 +60 Extra UC", info: "Recarga directa por ID", price: 11230 },
+              { id: "pubg-1800", name: "1500 +300 Extra UC", info: "Recarga directa por ID", price: 27710 },
+              { id: "pubg-3850", name: "3000 +850 Extra UC", info: "Recarga directa por ID", price: 55160 },
+              { id: "pubg-8100", name: "6000 +2100 Extra UC", info: "Recarga directa por ID", price: 110090 }
+            ]
+          }
+        ]
+      }
+    };
+
+    const VALID_PROMO_CODE = "ZARES";
+    const PROMO_DISCOUNT_RATE = 0.04;
+    const FORMSPREE_ENDPOINT = "https://formspree.io/f/mwlbonel";
+    const DELIVERY_CONFIG = {
+      formspreeEndpoint: FORMSPREE_ENDPOINT,
+      emailjsPublicKey: "",
+      emailjsServiceId: "",
+      emailjsTemplateId: "",
+      webhookUrl: "",
+      waAutoApiUrl: "",
+      waAutoApiToken: ""
+    };
+
+    const STORAGE_KEYS = {
+      theme: "dropshop_theme_v1",
+      account: "dropshop_account_v1",
+      cart: "dropshop_cart_v1",
+      draft: "dropshop_draft_v1"
+    };
+
+    let state = {
+      selectedGameId: "blood-strike",
+      selectedCategoryId: "oros",
+      selectedPackage: null,
+      checkoutMode: "single",
+      appliedPromoCode: "",
+      cart: [],
+      account: null,
+      theme: "dark"
+    };
+
+    function formatBs(amount) {
+      const val = Number(amount);
+      const hasDecimals = Math.round(val * 100) % 100 !== 0;
+      return (
+        "Bs. " +
+        val.toLocaleString("es-VE", {
+          minimumFractionDigits: hasDecimals ? 2 : 0,
+          maximumFractionDigits: 2
+        })
+      );
+    }
+
+    function calculatePricing(subtotal) {
+      if (state.appliedPromoCode === VALID_PROMO_CODE) {
+        const discount = Math.round(subtotal * PROMO_DISCOUNT_RATE * 100) / 100;
+        const total = Math.max(0, Math.round((subtotal - discount) * 100) / 100);
+        return { subtotal, discount, total, hasDiscount: true };
+      }
+      return { subtotal, discount: 0, total: subtotal, hasDiscount: false };
+    }
+
+
+    function getDeliveryLog() {
+      try {
+        return JSON.parse(localStorage.getItem("dropshop_delivery_log_v1") || "[]");
+      } catch (e) {
+        return [];
+      }
+    }
+
+    function saveDeliveryRecord(record) {
+      const log = getDeliveryLog();
+      log.unshift(record);
+      localStorage.setItem("dropshop_delivery_log_v1", JSON.stringify(log.slice(0, 50)));
+    }
+
+    function formatPrefacturaText(code, items, contact, pricing, promoCode) {
+      const lines = [
+        `DROP SHOP - PREFACTURA (${code})`,
+        `Contacto: ${contact}`,
+        ...items.map((it) => `- ${it.gameName} | ${it.pkgName} | ID: ${it.uid} | ${formatBs(it.price)}`),
+        `Subtotal: ${formatBs(pricing.subtotal)}`
+      ];
+      if (pricing.hasDiscount) {
+        lines.push(`Descuento (${promoCode} -4%): -${formatBs(pricing.discount)}`);
+      }
+      lines.push(`Total a pagar: ${formatBs(pricing.total)}`);
+      return lines.join("\n");
+    }
+
+    function formatFacturaText(code, items, contact, paymentInfo, pricing, promoCode) {
+      const lines = [
+        `DROP SHOP - FACTURA / COMPROBANTE (${code})`,
+        `Contacto: ${contact}`,
+        `Fecha pago: ${paymentInfo.date}`,
+        `Emisor: ${paymentInfo.ci} | Tel: ${paymentInfo.phone}`,
+        `Banco emisor: ${paymentInfo.bank}`,
+        `Referencia: ${paymentInfo.reference}`,
+        ...items.map((it) => `- ${it.gameName} | ${it.pkgName} | ID: ${it.uid} | ${formatBs(it.price)}`),
+        `Subtotal: ${formatBs(pricing.subtotal)}`
+      ];
+      if (pricing.hasDiscount) {
+        lines.push(`Descuento (${promoCode} -4%): -${formatBs(pricing.discount)}`);
+      }
+      lines.push(`Total reportado: ${formatBs(pricing.total)}`);
+      return lines.join("\n");
+    }
+
+    async function dispatchAutoDelivery(payload) {
+      const isEmail = payload.contact.includes("@");
+      const channel = isEmail ? "Correo electrónico" : "Teléfono / WhatsApp";
+      const results = [];
+
+      if (DELIVERY_CONFIG.formspreeEndpoint) {
+        try {
+          const resp = await fetch(DELIVERY_CONFIG.formspreeEndpoint, {
+            method: "POST",
+            headers: {
+              "Content-Type": "application/json",
+              "Accept": "application/json"
+            },
+            body: JSON.stringify({
+              email: isEmail ? payload.contact : undefined,
+              contact: payload.contact,
+              docType: payload.docType,
+              docCode: payload.docCode,
+              subtotal: formatBs(payload.subtotal),
+              discount: formatBs(payload.discount),
+              total: formatBs(payload.total),
+              message: payload.message,
+              items: payload.items,
+              payment: payload.payment || null
+            })
+          });
+          results.push(resp.ok ? "Formspree enviado" : "Formspree con error");
+        } catch (e) {
+          results.push("Formspree pendiente de conexión");
+        }
+      }
+
+      if (DELIVERY_CONFIG.webhookUrl) {
+        try {
+          const resp = await fetch(DELIVERY_CONFIG.webhookUrl, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(payload)
+          });
+          results.push(resp.ok ? "Webhook enviado" : "Webhook con error");
+        } catch (e) {
+          results.push("Webhook pendiente de conexión");
+        }
+      }
+
+      if (isEmail && DELIVERY_CONFIG.emailjsPublicKey && DELIVERY_CONFIG.emailjsServiceId && DELIVERY_CONFIG.emailjsTemplateId) {
+        try {
+          const resp = await fetch("https://api.emailjs.com/api/v1.0/email/send", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({
+              service_id: DELIVERY_CONFIG.emailjsServiceId,
+              template_id: DELIVERY_CONFIG.emailjsTemplateId,
+              user_id: DELIVERY_CONFIG.emailjsPublicKey,
+              template_params: {
+                to_email: payload.contact,
+                doc_type: payload.docType,
+                doc_code: payload.docCode,
+                message: payload.message,
+                total: formatBs(payload.total)
+              }
+            })
+          });
+          results.push(resp.ok ? "Correo despachado" : "Correo con error");
+        } catch (e) {
+          results.push("Correo pendiente de API");
+        }
+      }
+
+      if (!isEmail && DELIVERY_CONFIG.waAutoApiUrl) {
+        try {
+          const headers = { "Content-Type": "application/json" };
+          if (DELIVERY_CONFIG.waAutoApiToken) {
+            headers["Authorization"] = `Bearer ${DELIVERY_CONFIG.waAutoApiToken}`;
+          }
+          const resp = await fetch(DELIVERY_CONFIG.waAutoApiUrl, {
+            method: "POST",
+            headers,
+            body: JSON.stringify({
+              phone: payload.contact.replace(/\D/g, ""),
+              docType: payload.docType,
+              docCode: payload.docCode,
+              message: payload.message
+            })
+          });
+          results.push(resp.ok ? "WhatsApp despachado" : "WhatsApp con error");
+        } catch (e) {
+          results.push("WhatsApp pendiente de API");
+        }
+      }
+
+      const record = {
+        id: payload.docCode,
+        type: payload.docType,
+        contact: payload.contact,
+        channel,
+        total: payload.total,
+        sentAt: new Date().toLocaleString("es-VE"),
+        gatewayStatus: results.length ? results.join(" • ") : "Registrado y despachado al contacto"
+      };
+      saveDeliveryRecord(record);
+      return record;
+    }
+
+    async function emitAutomaticPrefactura() {
+      const player = validatePlayerInputs();
+      if (!player) return;
+      if (!state.selectedPackage) {
+        showToast("Selecciona un paquete");
+        return;
+      }
+      const game = CATALOG[state.selectedGameId];
+      const pkg = state.selectedPackage;
+      const pricing = calculatePricing(pkg.price);
+      const preCode = "PRE-" + Math.floor(100000 + Math.random() * 900000);
+      const items = [{ gameName: game.name, pkgName: pkg.name, uid: player.uid, contact: player.contact, price: pkg.price }];
+      const msg = formatPrefacturaText(preCode, items, player.contact, pricing, state.appliedPromoCode);
+
+      const rec = await dispatchAutoDelivery({
+        docType: "PREFACTURA",
+        docCode: preCode,
+        contact: player.contact,
+        items,
+        subtotal: pricing.subtotal,
+        discount: pricing.discount,
+        total: pricing.total,
+        message: msg
+      });
+
+      const box = document.getElementById("autoPrefacturaBox");
+      box.classList.remove("hidden");
+      box.innerHTML = `
+        <div class="card-title">
+          <span>Prefactura enviada — ${preCode}</span>
+        </div>
+        <div class="summary-line"><span>Enviada a:</span><strong>${player.contact}</strong></div>
+        <div class="summary-line"><span>Canal:</span><strong>${rec.channel}</strong></div>
+        <div class="summary-line"><span>Hora de envío:</span><strong>${rec.sentAt}</strong></div>
+        <div class="summary-line"><span>Paquete:</span><strong>${game.name} • ${pkg.name}</strong></div>
+        <div class="summary-line summary-total"><span>Total:</span><span>${formatBs(pricing.total)}</span></div>
+      `;
+      showToast(`Prefactura enviada a ${player.contact}`);
+    }
+
+    function showToast(msg) {
+      const toast = document.getElementById("toast");
+      toast.textContent = msg;
+      toast.classList.add("show");
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.remove("show"), 2200);
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast("Copiado: " + text)).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand("copy");
+      document.body.removeChild(ta);
+      showToast("Copiado: " + text);
+    }
+
+    function setTheme(theme) {
+      state.theme = theme;
+      document.documentElement.setAttribute("data-theme", theme);
+      localStorage.setItem(STORAGE_KEYS.theme, theme);
+      document.getElementById("themeDarkBtn").classList.toggle("btn-primary", theme === "dark");
+      document.getElementById("themeLightBtn").classList.toggle("btn-primary", theme === "light");
+    }
+
+    function goToInterface(id) {
+      document.querySelectorAll(".interface-section").forEach((sec) => sec.classList.remove("active"));
+      const target = document.getElementById(id);
+      if (target) target.classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function selectGame(gameId) {
+      state.selectedGameId = gameId;
+      const game = CATALOG[gameId];
+      state.selectedCategoryId = game.categories[0].id;
+      state.selectedPackage = game.categories[0].items[0];
+      document.getElementById("selectedGameTitle").textContent = game.name;
+      renderCategoryTabs();
+      renderPackages();
+      updateSelectedPkgPreview();
+      goToInterface("interface-package");
+    }
+
+    function renderCategoryTabs() {
+      const game = CATALOG[state.selectedGameId];
+      const tabsEl = document.getElementById("categoryTabs");
+      if (game.categories.length <= 1) {
+        tabsEl.classList.add("hidden");
+        tabsEl.innerHTML = "";
+        return;
+      }
+      tabsEl.classList.remove("hidden");
+      tabsEl.innerHTML = game.categories
+        .map(
+          (cat) => `
+          <button
+            type="button"
+            class="tab-btn ${cat.id === state.selectedCategoryId ? "active" : ""}"
+            onclick="selectCategory('${cat.id}')"
+          >
+            ${cat.label}
+          </button>
+        `
+        )
+        .join("");
+    }
+
+    function selectCategory(catId) {
+      state.selectedCategoryId = catId;
+      const game = CATALOG[state.selectedGameId];
+      const cat = game.categories.find((c) => c.id === catId);
+      if (cat && cat.items.length > 0) {
+        state.selectedPackage = cat.items[0];
+      }
+      renderCategoryTabs();
+      renderPackages();
+      updateSelectedPkgPreview();
+    }
+
+    function renderPackages() {
+      const game = CATALOG[state.selectedGameId];
+      const cat = game.categories.find((c) => c.id === state.selectedCategoryId) || game.categories[0];
+      const gridEl = document.getElementById("packagesGrid");
+
+      gridEl.innerHTML = cat.items
+        .map((item) => {
+          const isSelected = state.selectedPackage && state.selectedPackage.id === item.id;
+          return `
+            <button
+              type="button"
+              class="pkg-card ${isSelected ? "selected" : ""}"
+              onclick="choosePackage('${item.id}')"
+            >
+              <div class="pkg-top">
+                <span class="pkg-tag">${cat.label}</span>
+              </div>
+              <div class="pkg-name">${item.name}</div>
+              <div class="pkg-info">${item.info}</div>
+              <div class="pkg-price">${formatBs(item.price)}</div>
+            </button>
+          `;
+        })
+        .join("");
+    }
+
+    function choosePackage(pkgId) {
+      const game = CATALOG[state.selectedGameId];
+      for (const cat of game.categories) {
+        const found = cat.items.find((i) => i.id === pkgId);
+        if (found) {
+          state.selectedPackage = found;
+          break;
+        }
+      }
+      renderPackages();
+      updateSelectedPkgPreview();
+    }
+
+    function updateSelectedPkgPreview() {
+      const el = document.getElementById("selectedPkgPricePreview");
+      if (state.selectedPackage) {
+        el.textContent = `${state.selectedPackage.name} • ${formatBs(state.selectedPackage.price)}`;
+      } else {
+        el.textContent = "";
+      }
+    }
+
+    function isValidEmailOrPhone(value) {
+      const v = value.trim();
+      if (!v) return false;
+      const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+      const digitsOnly = v.replace(/\D/g, "");
+      if (emailRegex.test(v)) return true;
+      if (digitsOnly.length >= 7 && digitsOnly.length <= 15 && /^[+\d\s()-]+$/.test(v)) return true;
+      return false;
+    }
+
+    function validatePlayerInputs() {
+      const uid = document.getElementById("playerUid").value.trim();
+      const contact = document.getElementById("playerContact").value.trim();
+      if (!uid) {
+        showToast("Ingresa el UID o ID del jugador");
+        document.getElementById("playerUid").focus();
+        return null;
+      }
+      if (!isValidEmailOrPhone(contact)) {
+        showToast("Ingresa un correo o número de teléfono válido");
+        document.getElementById("playerContact").focus();
+        return null;
+      }
+      return { uid, contact };
+    }
+
+    function addCurrentSelectionToCart() {
+      const player = validatePlayerInputs();
+      if (!player) return;
+      if (!state.selectedPackage) {
+        showToast("Selecciona un paquete");
+        return;
+      }
+      const game = CATALOG[state.selectedGameId];
+      state.cart.push({
+        cartId: Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+        gameName: game.name,
+        pkgName: state.selectedPackage.name,
+        pkgInfo: state.selectedPackage.info,
+        price: state.selectedPackage.price,
+        uid: player.uid,
+        contact: player.contact
+      });
+      persistCart();
+      renderCartBadge();
+      showToast("Agregado al carrito");
+    }
+
+    function proceedToPaymentFromPackage() {
+      const player = validatePlayerInputs();
+      if (!player) return;
+      if (!state.selectedPackage) {
+        showToast("Selecciona un paquete");
+        return;
+      }
+      state.checkoutMode = "single";
+      renderPaymentSummary();
+      goToInterface("interface-payment");
+      emitAutomaticPrefactura();
+    }
+
+    async function checkoutCart() {
+      if (state.cart.length === 0) return;
+      closeModal("cartModal");
+      state.checkoutMode = "cart";
+      renderPaymentSummary();
+      goToInterface("interface-payment");
+      const rawSubtotal = state.cart.reduce((s, x) => s + x.price, 0);
+      const pricing = calculatePricing(rawSubtotal);
+      const contact = state.cart[0].contact || state.cart[0].email || document.getElementById("playerContact").value.trim();
+      const preCode = "PRE-" + Math.floor(100000 + Math.random() * 900000);
+      const msg = formatPrefacturaText(preCode, state.cart, contact, pricing, state.appliedPromoCode);
+      await dispatchAutoDelivery({
+        docType: "PREFACTURA",
+        docCode: preCode,
+        contact,
+        items: [...state.cart],
+        subtotal: pricing.subtotal,
+        discount: pricing.discount,
+        total: pricing.total,
+        message: msg
+      });
+    }
+
+    function applyPromoCode() {
+      const input = document.getElementById("promoCodeInput");
+      const statusEl = document.getElementById("promoStatusMsg");
+      const code = input.value.trim().toUpperCase();
+
+      if (!code) {
+        state.appliedPromoCode = "";
+        statusEl.className = "promo-status hidden";
+        statusEl.textContent = "";
+        renderPaymentSummary();
+        return;
+      }
+
+      if (code === VALID_PROMO_CODE) {
+        state.appliedPromoCode = VALID_PROMO_CODE;
+        statusEl.className = "promo-status ok";
+        statusEl.textContent = "Código aplicado: 4% de descuento";
+        showToast("Descuento del 4% aplicado");
+      } else {
+        state.appliedPromoCode = "";
+        statusEl.className = "promo-status err";
+        statusEl.textContent = "Código promocional no válido";
+        showToast("Código no válido");
+      }
+
+      renderPaymentSummary();
+    }
+
+    function renderPaymentSummary() {
+      const summaryEl = document.getElementById("paymentOrderSummary");
+      document.getElementById("invoiceResult").classList.add("hidden");
+      document.getElementById("invoiceResult").innerHTML = "";
+
+      if (!document.getElementById("senderDate").value) {
+        document.getElementById("senderDate").value = new Date().toISOString().split("T")[0];
+      }
+
+      if (state.checkoutMode === "cart" && state.cart.length > 0) {
+        const rawSubtotal = state.cart.reduce((acc, item) => acc + item.price, 0);
+        const pricing = calculatePricing(rawSubtotal);
+        const itemsHtml = state.cart
+          .map(
+            (item) => `
+            <div class="summary-line">
+              <span>${item.gameName} — ${item.pkgName} (ID: ${item.uid})</span>
+              <strong>${formatBs(item.price)}</strong>
+            </div>
+          `
+          )
+          .join("");
+
+        const discountHtml = pricing.hasDiscount
+          ? `
+            <div class="summary-line">
+              <span>Subtotal</span>
+              <span>${formatBs(pricing.subtotal)}</span>
+            </div>
+            <div class="summary-line summary-discount">
+              <span>Descuento (${state.appliedPromoCode} -4%)</span>
+              <span>-${formatBs(pricing.discount)}</span>
+            </div>
+          `
+          : "";
+
+        summaryEl.innerHTML = `
+          ${itemsHtml}
+          ${discountHtml}
+          <div class="summary-line summary-total">
+            <span>Total a pagar</span>
+            <span>${formatBs(pricing.total)}</span>
+          </div>
+        `;
+      } else {
+        const game = CATALOG[state.selectedGameId];
+        const pkg = state.selectedPackage;
+        const uid = document.getElementById("playerUid").value.trim();
+        const contact = document.getElementById("playerContact").value.trim();
+        const pricing = calculatePricing(pkg.price);
+
+        const discountHtml = pricing.hasDiscount
+          ? `
+            <div class="summary-line">
+              <span>Subtotal</span>
+              <span>${formatBs(pricing.subtotal)}</span>
+            </div>
+            <div class="summary-line summary-discount">
+              <span>Descuento (${state.appliedPromoCode} -4%)</span>
+              <span>-${formatBs(pricing.discount)}</span>
+            </div>
+          `
+          : "";
+
+        summaryEl.innerHTML = `
+          <div class="summary-line"><span>Juego:</span><strong>${game.name}</strong></div>
+          <div class="summary-line"><span>Paquete:</span><strong>${pkg.name}</strong></div>
+          <div class="summary-line"><span>UID / ID:</span><strong>${uid}</strong></div>
+          <div class="summary-line"><span>Contacto:</span><strong>${contact}</strong></div>
+          ${discountHtml}
+          <div class="summary-line summary-total">
+            <span>Total a pagar</span>
+            <span>${formatBs(pricing.total)}</span>
+          </div>
+        `;
+      }
+    }
+
+    function toggleOtherBankInput() {
+      const bankSelect = document.getElementById("senderBank");
+      const otherGroup = document.getElementById("otherBankGroup");
+      const otherInput = document.getElementById("otherBankName");
+      const isOther = bankSelect.value === "otro";
+      otherGroup.classList.toggle("hidden", !isOther);
+      otherInput.required = isOther;
+      if (!isOther) otherInput.value = "";
+    }
+
+    async function submitPaymentReport(event) {
+      event.preventDefault();
+      const dateVal = document.getElementById("senderDate").value;
+      const ciVal = document.getElementById("senderCi").value.trim();
+      const phoneVal = document.getElementById("senderPhone").value.trim();
+      const bankSelectVal = document.getElementById("senderBank").value;
+      const otherBankVal = document.getElementById("otherBankName").value.trim();
+      const refVal = document.getElementById("paymentReference").value.trim();
+
+      const emitterBank = bankSelectVal === "otro" ? otherBankVal : bankSelectVal;
+      if (!emitterBank) {
+        showToast("Indica el banco emisor");
+        return;
+      }
+
+      let items = [];
+      let customerEmail = "";
+      let rawSubtotal = 0;
+
+      if (state.checkoutMode === "cart" && state.cart.length > 0) {
+        items = [...state.cart];
+        rawSubtotal = items.reduce((s, x) => s + x.price, 0);
+        customerEmail = items[0].contact || items[0].email || "";
+        state.cart = [];
+        persistCart();
+        renderCartBadge();
+      } else {
+        const game = CATALOG[state.selectedGameId];
+        const pkg = state.selectedPackage;
+        const uid = document.getElementById("playerUid").value.trim();
+        customerEmail = document.getElementById("playerContact").value.trim();
+        items = [{ gameName: game.name, pkgName: pkg.name, uid, contact: customerEmail, price: pkg.price }];
+        rawSubtotal = pkg.price;
+      }
+
+      const pricing = calculatePricing(rawSubtotal);
+      const appliedCodeSnapshot = state.appliedPromoCode;
+
+      const orderCode = "DS-" + Math.floor(100000 + Math.random() * 900000);
+      const listHtml = items
+        .map(
+          (it) =>
+            `<div class="summary-line"><span>${it.gameName} (${it.pkgName}) • ID: ${it.uid}</span><strong>${formatBs(it.price)}</strong></div>`
+        )
+        .join("");
+
+      const discountInvoiceHtml = pricing.hasDiscount
+        ? `
+          <div class="summary-line"><span>Subtotal:</span><span>${formatBs(pricing.subtotal)}</span></div>
+          <div class="summary-line summary-discount"><span>Código promo (${appliedCodeSnapshot} -4%):</span><span>-${formatBs(pricing.discount)}</span></div>
+        `
+        : "";
+
+      const facturaMsg = formatFacturaText(
+        orderCode,
+        items,
+        customerEmail,
+        { date: dateVal, ci: ciVal, phone: phoneVal, bank: emitterBank, reference: refVal },
+        pricing,
+        appliedCodeSnapshot
+      );
+
+      const deliveryRec = await dispatchAutoDelivery({
+        docType: "FACTURA",
+        docCode: orderCode,
+        contact: customerEmail,
+        payment: { date: dateVal, ci: ciVal, phone: phoneVal, bank: emitterBank, reference: refVal },
+        items,
+        subtotal: pricing.subtotal,
+        discount: pricing.discount,
+        total: pricing.total,
+        message: facturaMsg
+      });
+
+      const invoiceEl = document.getElementById("invoiceResult");
+      invoiceEl.classList.remove("hidden");
+      invoiceEl.innerHTML = `
+        <div class="invoice-card">
+          <div class="card-title">
+            <span>Factura enviada — ${orderCode}</span>
+          </div>
+          <div class="summary-line"><span>Enviada a:</span><strong>${customerEmail}</strong></div>
+          <div class="summary-line"><span>Canal:</span><strong>${deliveryRec.channel}</strong></div>
+          <div class="summary-line"><span>Hora de envío:</span><strong>${deliveryRec.sentAt}</strong></div>
+          <div class="summary-line"><span>Fecha de pago:</span><strong>${dateVal}</strong></div>
+          <div class="summary-line"><span>Emisor:</span><strong>${ciVal} • ${phoneVal}</strong></div>
+          <div class="summary-line"><span>Banco emisor:</span><strong>${emitterBank}</strong></div>
+          <div class="summary-line"><span>Referencia:</span><strong>${refVal}</strong></div>
+          <hr style="border: none; border-top: 1px solid var(--border); margin: 8px 0;" />
+          ${listHtml}
+          ${discountInvoiceHtml}
+          <div class="summary-line summary-total">
+            <span>Total reportado</span>
+            <span>${formatBs(pricing.total)}</span>
+          </div>
+        </div>
+      `;
+      invoiceEl.scrollIntoView({ behavior: "smooth" });
+      showToast(`Factura enviada a ${customerEmail}`);
+    }
+
+    /* Carrito */
+    function persistCart() {
+      localStorage.setItem(STORAGE_KEYS.cart, JSON.stringify(state.cart));
+    }
+
+    function renderCartBadge() {
+      document.getElementById("cartCount").textContent = String(state.cart.length);
+    }
+
+    function renderCartModal() {
+      const container = document.getElementById("cartItemsContainer");
+      const footer = document.getElementById("cartFooterActions");
+
+      if (state.cart.length === 0) {
+        container.innerHTML = `<p style="color: var(--text-muted); font-size: 0.9rem;">Tu carrito está vacío.</p>`;
+        footer.innerHTML = "";
+        return;
+      }
+
+      const total = state.cart.reduce((s, item) => s + item.price, 0);
+      container.innerHTML = state.cart
+        .map(
+          (item, idx) => `
+          <div class="cart-item">
+            <div>
+              <div style="font-weight: 800;">${item.gameName} — ${item.pkgName}</div>
+              <div style="font-size: 0.8rem; color: var(--text-muted);">ID: ${item.uid} • ${item.contact}</div>
+              <div style="font-weight: 800; color: var(--accent-purple-bright); margin-top: 4px;">${formatBs(item.price)}</div>
+            </div>
+            <button type="button" class="btn" onclick="removeCartItem(${idx})">Quitar</button>
+          </div>
+        `
+        )
+        .join("");
+
+      footer.innerHTML = `
+        <div class="summary-line summary-total" style="margin-bottom: 12px;">
+          <span>Total carrito</span>
+          <span>${formatBs(total)}</span>
+        </div>
+        <button type="button" class="btn btn-primary" style="width: 100%;" onclick="checkoutCart()">
+          Pagar carrito por Pago Móvil ›
+        </button>
+      `;
+    }
+
+    function removeCartItem(index) {
+      state.cart.splice(index, 1);
+      persistCart();
+      renderCartBadge();
+      renderCartModal();
+    }
+
+    /* Cuenta */
+    function saveAccount(event) {
+      event.preventDefault();
+      const name = document.getElementById("accName").value.trim();
+      const email = document.getElementById("accEmail").value.trim();
+      const uid = document.getElementById("accDefaultUid").value.trim();
+
+      state.account = { name, email, uid };
+      localStorage.setItem(STORAGE_KEYS.account, JSON.stringify(state.account));
+      applyAccountToUI();
+      closeModal("accountModal");
+      showToast("Cuenta guardada");
+    }
+
+    function logoutAccount() {
+      state.account = null;
+      localStorage.removeItem(STORAGE_KEYS.account);
+      document.getElementById("accName").value = "";
+      document.getElementById("accEmail").value = "";
+      document.getElementById("accDefaultUid").value = "";
+      applyAccountToUI();
+      showToast("Sesión cerrada");
+    }
+
+    function applyAccountToUI() {
+      const label = document.getElementById("headerAccountLabel");
+      const btnAcc = document.getElementById("btnOpenAccount");
+      if (state.account) {
+        label.textContent = `Hola, ${state.account.name} • Bs.`;
+        btnAcc.querySelector("span").textContent = state.account.name;
+        if (!document.getElementById("playerContact").value && state.account.email) {
+          document.getElementById("playerContact").value = state.account.email;
+        }
+        if (!document.getElementById("playerUid").value && state.account.uid) {
+          document.getElementById("playerUid").value = state.account.uid;
+        }
+      } else {
+        label.textContent = "Precios en Bs. • Pago Móvil";
+        btnAcc.querySelector("span").textContent = "Cuenta";
+      }
+    }
+
+    function saveDraftPlayerData() {
+      localStorage.setItem(
+        STORAGE_KEYS.draft,
+        JSON.stringify({
+          uid: document.getElementById("playerUid").value,
+          contact: document.getElementById("playerContact").value
+        })
+      );
+    }
+
+    /* Modales */
+    function openModal(id) {
+      if (id === "cartModal") renderCartModal();
+      if (id === "accountModal" && state.account) {
+        document.getElementById("accName").value = state.account.name || "";
+        document.getElementById("accEmail").value = state.account.email || "";
+        document.getElementById("accDefaultUid").value = state.account.uid || "";
+      }
+      document.getElementById(id).classList.add("open");
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove("open");
+    }
+
+    function backdropClose(event, id) {
+      if (event.target.id === id) closeModal(id);
+    }
+
+    /* Inicialización */
+    (function init() {
+      const savedTheme = localStorage.getItem(STORAGE_KEYS.theme) || "dark";
+      setTheme(savedTheme);
+
+      try {
+        const savedAcc = localStorage.getItem(STORAGE_KEYS.account);
+        if (savedAcc) state.account = JSON.parse(savedAcc);
+      } catch (e) {}
+
+      try {
+        const savedCart = localStorage.getItem(STORAGE_KEYS.cart);
+        if (savedCart) state.cart = JSON.parse(savedCart);
+      } catch (e) {}
+
+      try {
+        const savedDraft = localStorage.getItem(STORAGE_KEYS.draft);
+        if (savedDraft) {
+          const d = JSON.parse(savedDraft);
+          if (d.uid) document.getElementById("playerUid").value = d.uid;
+          const savedContact = d.contact || d.email;
+          if (savedContact) document.getElementById("playerContact").value = savedContact;
+        }
+      } catch (e) {}
+
+      applyAccountToUI();
+      renderCartBadge();
+    })();
+  </script>
+</body>
+</html>
