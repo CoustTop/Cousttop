@@ -1220,5 +1220,26 @@
 
     window.addEventListener("DOMContentLoaded", initApp);
   </script>
+
+  <!-- Botpress Webchat -->
+  <link rel="stylesheet" href="https://vdk-viber-runtime-prod.bot.botpress.host/edge/webchat.css" />
+  <script src="https://vdk-viber-runtime-prod.bot.botpress.host/edge/webchat.js"></script>
+  <script>
+    window.addEventListener("DOMContentLoaded", () => {
+      fetch("https://vdk-viber-runtime-prod.bot.botpress.host/edge/bots/085e30eb-d470-477e-9105-20bbce04b554/config")
+        .then((res) => res.json())
+        .then(({ webchat }) => {
+          if (window.VdkEdgeWebchat && typeof window.VdkEdgeWebchat.mount === "function") {
+            window.VdkEdgeWebchat.mount({
+              ...webchat,
+              mode: "bubble",
+              baseUrl: "https://vdk-viber-runtime-prod.bot.botpress.host",
+              botId: "085e30eb-d470-477e-9105-20bbce04b554"
+            });
+          }
+        })
+        .catch((err) => console.error("Error cargando Botpress:", err));
+    });
+  </script>
 </body>
 </html>
