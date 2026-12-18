@@ -1039,21 +1039,21 @@
             id: "diamantes",
             label: "Diamantes",
             items: [
-              { id: "ff-110", name: "100 +10 Extra", info: "Recarga directa por UID", price: 950 },
-              { id: "ff-341", name: "310 +31 Extra", info: "Recarga directa por UID", price: 2620 },
-              { id: "ff-572", name: "520 +52 Extra", info: "Recarga directa por UID", price: 4220 },
-              { id: "ff-1166", name: "1060 +106 Extra", info: "Recarga directa por UID", price: 7850 },
-              { id: "ff-2378", name: "2160 +218 Extra", info: "Recarga directa por UID", price: 15550 },
-              { id: "ff-6160", name: "5600 +560 Extra", info: "Recarga directa por UID", price: 38150 }
+              { id: "ff-110", name: "100 +10 Extra", info: "Recarga directa por UID", price: 910 },
+              { id: "ff-341", name: "310 +31 Extra", info: "Recarga directa por UID", price: 2580 },
+              { id: "ff-572", name: "520 +52 Extra", info: "Recarga directa por UID", price: 4180 },
+              { id: "ff-1166", name: "1060 +106 Extra", info: "Recarga directa por UID", price: 7810 },
+              { id: "ff-2378", name: "2160 +218 Extra", info: "Recarga directa por UID", price: 15510 },
+              { id: "ff-6160", name: "5600 +560 Extra", info: "Recarga directa por UID", price: 38110 }
             ]
           },
           {
             id: "membresias",
             label: "Membresías",
             items: [
-              { id: "ff-basica", name: "Tarjeta Básica", info: "Membresía activa por UID", price: 950 },
-              { id: "ff-semanal", name: "Tarjeta Semanal", info: "7 días de beneficios diarios", price: 2850 },
-              { id: "ff-mensual", name: "Tarjeta Mensual", info: "30 días de beneficios diarios", price: 11650 }
+              { id: "ff-basica", name: "Tarjeta Básica", info: "Membresía activa por UID", price: 910 },
+              { id: "ff-semanal", name: "Tarjeta Semanal", info: "7 días de beneficios diarios", price: 2810 },
+              { id: "ff-mensual", name: "Tarjeta Mensual", info: "30 días de beneficios diarios", price: 11610 }
             ]
           }
         ]
@@ -1080,6 +1080,37 @@
     const VALID_PROMO_CODE = "ZARES";
     const PROMO_DISCOUNT_RATE = 0.04;
     const FORMSPREE_ENDPOINT = "https://formspree.io/f/mwlbonel";
+    const PROVIDER_CONFIG = {
+      enabled: false,
+      baseUrl: "https://recargazo.com/api/v1",
+      apiKey: "Rzk_plaY0Kql7ucatXF8vsi38pvby4IEQTDb",
+      verifyNickEndpoint: "/verify-player",
+      createOrderEndpoint: "/topup-order",
+      skuMap: {
+        "bs-105": "",
+        "bs-320": "",
+        "bs-540": "",
+        "bs-1100": "",
+        "bs-2260": "",
+        "bs-5800": "",
+        "ff-110": "",
+        "ff-341": "",
+        "ff-572": "",
+        "ff-1166": "",
+        "ff-2378": "",
+        "ff-6160": "",
+        "ff-basica": "",
+        "ff-semanal": "",
+        "ff-mensual": "",
+        "pubg-60": "",
+        "pubg-325": "",
+        "pubg-660": "",
+        "pubg-1800": "",
+        "pubg-3850": "",
+        "pubg-8100": ""
+      }
+    };
+
     const DELIVERY_CONFIG = {
       formspreeEndpoint: FORMSPREE_ENDPOINT,
       emailjsPublicKey: "",
@@ -1494,6 +1525,7 @@
       state.cart.push({
         cartId: Date.now() + "-" + Math.random().toString(36).slice(2, 6),
         gameName: game.name,
+        pkgId: state.selectedPackage.id,
         pkgName: state.selectedPackage.name,
         pkgInfo: state.selectedPackage.info,
         price: state.selectedPackage.price,
@@ -1657,6 +1689,75 @@
       if (!isOther) otherInput.value = "";
     }
 
+
+    function getProviderSku(pkgId) {
+      return (PROVIDER_CONFIG.skuMap && PROVIDER_CONFIG.skuMap[pkgId]) || pkgId;
+    }
+
+    function saveProviderOrderLog(record) {
+      try {
+        const log = JSON.parse(localStorage.getItem("dropshop_provider_orders_v1") || "[]");
+        log.unshift(record);
+        localStorage.setItem("dropshop_provider_orders_v1", JSON.stringify(log.slice(0, 50)));
+      } catch (e) {}
+    }
+
+    async function dispatchProviderTopup(orderCode, items, paymentInfo) {
+      const orders = items.map((it) => ({
+        orderCode,
+        gameName: it.gameName,
+        pkgId: it.pkgId || "",
+        sku: getProviderSku(it.pkgId || it.pkgName),
+        pkgName: it.pkgName,
+        uid: it.uid,
+        priceBs: it.price,
+        payment: paymentInfo
+      }));
+
+      if (!PROVIDER_CONFIG.enabled || !PROVIDER_CONFIG.baseUrl) {
+        const record = {
+          orderCode,
+          status: "pendiente_config",
+          sentAt: new Date().toLocaleString("es-VE"),
+          orders
+        };
+        saveProviderOrderLog(record);
+        return record;
+      }
+
+      try {
+        const url = PROVIDER_CONFIG.baseUrl.replace(/\/+$/, "") + PROVIDER_CONFIG.createOrderEndpoint;
+        const headers = { "Content-Type": "application/json" };
+        if (PROVIDER_CONFIG.apiKey) {
+          headers["Authorization"] = `Bearer ${PROVIDER_CONFIG.apiKey}`;
+        }
+        const resp = await fetch(url, {
+          method: "POST",
+          headers,
+          body: JSON.stringify({ orderCode, orders })
+        });
+        const data = await resp.json().catch(() => ({}));
+        const record = {
+          orderCode,
+          status: resp.ok ? "enviada" : "error_proveedor",
+          providerRef: data.providerOrderId || data.id || "",
+          sentAt: new Date().toLocaleString("es-VE"),
+          orders
+        };
+        saveProviderOrderLog(record);
+        return record;
+      } catch (e) {
+        const record = {
+          orderCode,
+          status: "error_red",
+          sentAt: new Date().toLocaleString("es-VE"),
+          orders
+        };
+        saveProviderOrderLog(record);
+        return record;
+      }
+    }
+
     async function submitPaymentReport(event) {
       event.preventDefault();
       const dateVal = document.getElementById("senderDate").value;
@@ -1688,7 +1789,7 @@
         const pkg = state.selectedPackage;
         const uid = document.getElementById("playerUid").value.trim();
         customerEmail = document.getElementById("playerContact").value.trim();
-        items = [{ gameName: game.name, pkgName: pkg.name, uid, contact: customerEmail, price: pkg.price }];
+        items = [{ gameName: game.name, pkgId: pkg.id, pkgName: pkg.name, uid, contact: customerEmail, price: pkg.price }];
         rawSubtotal = pkg.price;
       }
 
@@ -1719,6 +1820,9 @@
         appliedCodeSnapshot
       );
 
+      const paymentSnapshot = { date: dateVal, ci: ciVal, phone: phoneVal, bank: emitterBank, reference: refVal };
+      const providerRec = await dispatchProviderTopup(orderCode, items, paymentSnapshot);
+
       const deliveryRec = await dispatchAutoDelivery({
         docType: "FACTURA",
         docCode: orderCode,
@@ -1728,7 +1832,8 @@
         subtotal: pricing.subtotal,
         discount: pricing.discount,
         total: pricing.total,
-        message: facturaMsg
+        message: facturaMsg,
+        providerOrder: providerRec
       });
 
       const invoiceEl = document.getElementById("invoiceResult");
