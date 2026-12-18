@@ -4,9 +4,8 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Drop Shop — Recargas y Servicios Gamer</title>
-  <!-- Firebase JS SDK -->
-  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-app-compat.js"></script>
-  <script src="https://www.gstatic.com/firebasejs/10.7.1/firebase-auth-compat.js"></script>
+  <!-- Google Identity Services -->
+  <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     :root {
       --bg-main: #06060b;
@@ -26,6 +25,8 @@
       --danger-bg: rgba(255, 77, 79, 0.12);
       --danger-border: rgba(255, 77, 79, 0.45);
       --success: #22c55e;
+      --success-bg: rgba(34, 197, 94, 0.12);
+      --success-border: rgba(34, 197, 94, 0.4);
       --shadow: 0 12px 32px rgba(0, 0, 0, 0.55);
       --radius-lg: 18px;
       --radius-md: 13px;
@@ -50,14 +51,12 @@
       --danger-bg: rgba(220, 38, 38, 0.08);
       --danger-border: rgba(220, 38, 38, 0.35);
       --success: #16a34a;
+      --success-bg: rgba(22, 163, 74, 0.1);
+      --success-border: rgba(22, 163, 74, 0.35);
       --shadow: 0 10px 26px rgba(29, 78, 216, 0.1);
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
@@ -71,669 +70,174 @@
       transition: background-color 0.2s ease, color 0.2s ease;
     }
 
-    .app-container {
-      max-width: 680px;
-      margin: 0 auto;
-      padding: 16px 14px 48px;
-    }
+    .app-container { max-width: 680px; margin: 0 auto; padding: 16px 14px 48px; }
 
-    /* Header principal */
     .topbar {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 12px 14px;
-      box-shadow: var(--shadow);
-      margin-bottom: 12px;
-      position: sticky;
-      top: 10px;
-      z-index: 20;
-      backdrop-filter: blur(10px);
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
+      background: var(--bg-elevated); border: 1px solid var(--border); border-radius: var(--radius-lg);
+      padding: 12px 14px; box-shadow: var(--shadow); margin-bottom: 12px;
+      position: sticky; top: 10px; z-index: 20; backdrop-filter: blur(10px);
     }
 
-    .brand {
-      display: flex;
-      align-items: center;
-      gap: 11px;
-      cursor: pointer;
-      min-width: 0;
-    }
-
+    .brand { display: flex; align-items: center; gap: 11px; cursor: pointer; min-width: 0; }
     .brand-avatar {
-      width: 48px;
-      height: 48px;
-      border-radius: 14px;
+      width: 48px; height: 48px; border-radius: 14px;
       background: linear-gradient(135deg, var(--accent-purple), var(--accent-blue));
-      padding: 2px;
-      flex-shrink: 0;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      overflow: hidden;
+      padding: 2px; flex-shrink: 0; display: flex; align-items: center; justify-content: center; overflow: hidden;
     }
-
-    .brand-avatar svg {
-      width: 100%;
-      height: 100%;
-      border-radius: 12px;
-      display: block;
-    }
-
+    .brand-avatar svg { width: 100%; height: 100%; border-radius: 12px; display: block; }
     .brand-title {
-      font-size: 1.12rem;
-      font-weight: 800;
-      letter-spacing: 0.2px;
+      font-size: 1.12rem; font-weight: 800; letter-spacing: 0.2px;
       background: linear-gradient(90deg, var(--accent-blue-bright), var(--accent-purple-bright));
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      white-space: nowrap;
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent; white-space: nowrap;
     }
-
-    .brand-sub {
-      font-size: 0.76rem;
-      color: var(--text-muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .header-actions {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-shrink: 0;
-    }
+    .brand-sub { font-size: 0.76rem; color: var(--text-muted); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .header-actions { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
 
     .btn {
-      border: 1px solid var(--border);
-      background: var(--bg-card);
-      color: var(--text-main);
-      border-radius: var(--radius-sm);
-      padding: 9px 12px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
-      text-decoration: none;
+      border: 1px solid var(--border); background: var(--bg-card); color: var(--text-main);
+      border-radius: var(--radius-sm); padding: 9px 12px; font-size: 0.85rem; font-weight: 600;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease; text-decoration: none;
     }
-
-    .btn:hover {
-      background: var(--bg-card-hover);
-      border-color: var(--border-strong);
-    }
-
-    .btn:active {
-      transform: scale(0.98);
-    }
-
-    .btn-primary {
-      background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
-      border: none;
-      color: #ffffff;
-    }
-
-    .btn-primary:hover {
-      filter: brightness(1.08);
-    }
+    .btn:hover { background: var(--bg-card-hover); border-color: var(--border-strong); }
+    .btn:active { transform: scale(0.98); }
+    .btn-primary { background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple)); border: none; color: #fff; }
+    .btn-outline-accent { border-color: var(--accent-purple-bright); color: var(--text-main); background: rgba(124, 58, 237, 0.12); }
 
     .btn-google {
-      background: #ffffff;
-      color: #1f1f1f;
-      border: 1px solid #c4c4c4;
-      font-weight: 700;
+      width: 100%; background: #ffffff; color: #1f1f1f; border: 1px solid #dadce0;
+      font-weight: 700; padding: 10px 14px; border-radius: var(--radius-sm);
     }
-
-    .btn-google:hover {
-      background: #f2f2f2;
-    }
-
-    .btn-outline-accent {
-      border-color: var(--accent-purple-bright);
-      color: var(--text-main);
-      background: rgba(124, 58, 237, 0.12);
-    }
+    .btn-google:hover { background: #f8f9fa; border-color: #c6c9cc; }
 
     .cart-badge {
       background: linear-gradient(135deg, var(--accent-purple-bright), var(--accent-blue-bright));
-      color: #fff;
-      font-size: 0.74rem;
-      font-weight: 800;
-      padding: 1px 7px;
-      border-radius: 999px;
-      min-width: 20px;
-      text-align: center;
+      color: #fff; font-size: 0.74rem; font-weight: 800; padding: 1px 7px; border-radius: 999px; min-width: 20px; text-align: center;
     }
 
-    /* Invitación compacta al canal de WhatsApp */
     .wa-banner {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
+      display: flex; align-items: center; justify-content: space-between; gap: 10px;
       background: linear-gradient(135deg, rgba(37, 99, 235, 0.16), rgba(124, 58, 237, 0.16));
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-md);
-      padding: 10px 13px;
-      margin-bottom: 16px;
-      text-decoration: none;
-      color: var(--text-main);
-      transition: border-color 0.15s ease, transform 0.12s ease;
+      border: 1px solid var(--border-strong); border-radius: var(--radius-md); padding: 10px 13px; margin-bottom: 16px;
+      text-decoration: none; color: var(--text-main);
     }
-
-    .wa-banner:hover {
-      border-color: var(--accent-blue-bright);
-      transform: translateY(-1px);
-    }
-
-    .wa-banner-text {
-      font-size: 0.84rem;
-      font-weight: 700;
-    }
-
-    .wa-banner-sub {
-      font-size: 0.75rem;
-      color: var(--text-muted);
-    }
-
+    .wa-banner-text { font-size: 0.84rem; font-weight: 700; }
+    .wa-banner-sub { font-size: 0.75rem; color: var(--text-muted); }
     .wa-banner-cta {
       background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
-      color: #fff;
-      font-size: 0.78rem;
-      font-weight: 800;
-      padding: 6px 11px;
-      border-radius: 999px;
-      white-space: nowrap;
-      flex-shrink: 0;
+      color: #fff; font-size: 0.78rem; font-weight: 800; padding: 6px 11px; border-radius: 999px; white-space: nowrap;
     }
 
-    /* Secciones / Interfaces */
-    .interface-section {
-      display: none;
-      animation: fadeIn 0.2s ease;
-    }
+    .interface-section { display: none; animation: fadeIn 0.2s ease; }
+    .interface-section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
-    .interface-section.active {
-      display: block;
-    }
+    .section-header-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .section-title { font-size: 1.15rem; font-weight: 800; }
 
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(4px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .section-header-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-bottom: 14px;
-    }
-
-    .section-title {
-      font-size: 1.15rem;
-      font-weight: 800;
-    }
-
-    /* 1ra Interfaz: Juegos */
-    .games-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-      gap: 12px;
-    }
-
+    .games-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
     .game-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 16px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 14px;
-      cursor: pointer;
-      transition: transform 0.15s ease, border-color 0.15s ease, background 0.15s ease;
-      box-shadow: var(--shadow);
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; cursor: pointer; box-shadow: var(--shadow);
     }
+    .game-card:hover { transform: translateY(-2px); border-color: var(--accent-purple-bright); background: var(--bg-card-hover); }
+    .game-card-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
+    .game-icon-box { width: 56px; height: 56px; border-radius: 15px; display: flex; align-items: center; justify-content: center; font-weight: 900; color: #fff; flex-shrink: 0; }
+    .game-bs { background: linear-gradient(135deg, #4c1d95, #2563eb); }
+    .game-ff { background: linear-gradient(135deg, #1d4ed8, #7c3aed); }
+    .game-pubg { background: linear-gradient(135deg, #5b21b6, #1e40af); }
+    .game-name { font-size: 1.05rem; font-weight: 800; margin-bottom: 3px; }
+    .game-desc { font-size: 0.84rem; color: var(--text-muted); }
+    .game-arrow { font-size: 1.2rem; font-weight: 700; color: var(--accent-blue-bright); }
 
-    .game-card:hover {
-      transform: translateY(-2px);
-      border-color: var(--accent-purple-bright);
-      background: var(--bg-card-hover);
-    }
+    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px; box-shadow: var(--shadow); margin-bottom: 14px; }
+    .card-title { font-size: 0.98rem; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .field-group { margin-bottom: 12px; }
+    .field-group:last-child { margin-bottom: 0; }
+    label { display: block; font-size: 0.85rem; font-weight: 700; margin-bottom: 6px; }
 
-    .game-card-left {
-      display: flex;
-      align-items: center;
-      gap: 14px;
-      min-width: 0;
+    .input-control, select.input-control {
+      width: 100%; background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius-sm);
+      padding: 11px 12px; font-size: 0.94rem; color: var(--text-main); outline: none;
     }
+    .input-control:focus, select.input-control:focus { border-color: var(--accent-blue-bright); }
 
-    .game-icon-box {
-      width: 56px;
-      height: 56px;
-      border-radius: 15px;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-weight: 900;
-      font-size: 1.05rem;
-      color: #fff;
-      flex-shrink: 0;
-      letter-spacing: -0.5px;
-    }
+    .inline-row { display: flex; gap: 8px; align-items: stretch; }
+    .inline-row .input-control { flex: 1; }
+    .promo-row { display: flex; gap: 8px; align-items: stretch; }
+    .promo-row .input-control { flex: 1; text-transform: uppercase; }
 
-    .game-bs {
-      background: linear-gradient(135deg, #4c1d95, #2563eb);
-    }
-
-    .game-ff {
-      background: linear-gradient(135deg, #1d4ed8, #7c3aed);
-    }
-
-    .game-pubg {
-      background: linear-gradient(135deg, #5b21b6, #1e40af);
-    }
-
-    .game-name {
-      font-size: 1.05rem;
-      font-weight: 800;
-      margin-bottom: 3px;
-    }
-
-    .game-desc {
-      font-size: 0.84rem;
-      color: var(--text-muted);
-    }
-
-    .game-arrow {
-      font-size: 1.2rem;
-      font-weight: 700;
-      color: var(--accent-blue-bright);
-      flex-shrink: 0;
-    }
-
-    /* Tarjetas y formularios */
-    .card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-lg);
-      padding: 16px;
-      box-shadow: var(--shadow);
-      margin-bottom: 14px;
-    }
-
-    .card-title {
-      font-size: 0.98rem;
-      font-weight: 700;
-      margin-bottom: 10px;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .field-group {
-      margin-bottom: 12px;
-    }
-
-    .field-group:last-child {
-      margin-bottom: 0;
-    }
-
-    label {
-      display: block;
-      font-size: 0.85rem;
-      font-weight: 700;
-      margin-bottom: 6px;
-      color: var(--text-main);
-    }
-
-    .input-control,
-    select.input-control {
-      width: 100%;
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-sm);
-      padding: 11px 12px;
-      font-size: 0.94rem;
-      color: var(--text-main);
-      outline: none;
-      transition: border-color 0.15s ease;
-    }
-
-    .input-control:focus,
-    select.input-control:focus {
-      border-color: var(--accent-blue-bright);
-    }
-
-    .user-info-banner {
-      display: none;
-      background: rgba(16, 185, 129, 0.12);
-      border: 1px solid rgba(16, 185, 129, 0.4);
-      border-radius: var(--radius-md);
-      padding: 10px;
-      margin-bottom: 12px;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-    }
-
-    .user-info-text {
-      font-size: 0.82rem;
-      color: var(--success);
-      font-weight: 700;
-    }
-
-    .auth-buttons {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      margin-top: 10px;
-    }
-
-    .promo-row {
-      display: flex;
-      gap: 8px;
-      align-items: stretch;
-    }
-
-    .promo-row .input-control {
-      flex: 1;
-      text-transform: uppercase;
-    }
-
-    .promo-status {
-      font-size: 0.8rem;
-      margin-top: 6px;
-      font-weight: 600;
-    }
-
-    .promo-status.ok {
-      color: var(--success);
-    }
-
-    .promo-status.err {
-      color: var(--danger);
-    }
+    .status-msg { font-size: 0.8rem; margin-top: 7px; font-weight: 700; padding: 8px 10px; border-radius: var(--radius-sm); }
+    .status-msg.ok { color: var(--success); background: var(--success-bg); border: 1px solid var(--success-border); }
+    .status-msg.err { color: var(--danger); background: var(--danger-bg); border: 1px solid var(--danger-border); }
 
     .uid-warning {
-      margin-top: 7px;
-      padding: 9px 11px;
-      border-radius: var(--radius-sm);
-      background: var(--danger-bg);
-      border: 1px solid var(--danger-border);
-      color: var(--danger);
-      font-size: 0.78rem;
-      font-weight: 800;
-      letter-spacing: 0.15px;
-      line-height: 1.35;
+      margin-top: 7px; padding: 9px 11px; border-radius: var(--radius-sm);
+      background: var(--danger-bg); border: 1px solid var(--danger-border); color: var(--danger);
+      font-size: 0.78rem; font-weight: 800; line-height: 1.35;
     }
 
-    .category-tabs {
-      display: flex;
-      gap: 8px;
-      margin-bottom: 12px;
-      flex-wrap: wrap;
-    }
+    .category-tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .tab-btn { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg-input); color: var(--text-muted); font-size: 0.84rem; font-weight: 700; cursor: pointer; }
+    .tab-btn.active { background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple)); color: #fff; border-color: transparent; }
 
-    .tab-btn {
-      padding: 8px 14px;
-      border-radius: 999px;
-      border: 1px solid var(--border);
-      background: var(--bg-input);
-      color: var(--text-muted);
-      font-size: 0.84rem;
-      font-weight: 700;
-      cursor: pointer;
-      transition: all 0.15s ease;
-    }
-
-    .tab-btn.active {
-      background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
-      color: #fff;
-      border-color: transparent;
-    }
-
-    .packages-grid {
-      display: grid;
-      grid-template-columns: repeat(2, 1fr);
-      gap: 10px;
-    }
-
-    @media (max-width: 430px) {
-      .packages-grid {
-        grid-template-columns: 1fr;
-      }
-    }
+    .packages-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (max-width: 430px) { .packages-grid { grid-template-columns: 1fr; } }
 
     .pkg-card {
-      background: var(--bg-input);
-      border: 1.5px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 12px;
-      cursor: pointer;
-      transition: border-color 0.15s ease, transform 0.12s ease, background 0.15s ease;
-      display: flex;
-      flex-direction: column;
-      justify-content: space-between;
-      gap: 8px;
-      text-align: left;
+      background: var(--bg-input); border: 1.5px solid var(--border); border-radius: var(--radius-md); padding: 12px;
+      cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; text-align: left;
     }
+    .pkg-card.selected { border-color: var(--accent-purple-bright); background: rgba(124, 58, 237, 0.14); box-shadow: 0 0 0 1px var(--accent-purple-bright); }
+    .pkg-tag { font-size: 0.7rem; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: rgba(59, 130, 246, 0.18); color: var(--accent-blue-bright); }
+    .pkg-name { font-size: 0.95rem; font-weight: 800; }
+    .pkg-info { font-size: 0.78rem; color: var(--text-muted); }
+    .pkg-price { font-size: 1rem; font-weight: 900; color: var(--accent-purple-bright); }
 
-    .pkg-card:hover {
-      border-color: var(--accent-blue-bright);
-      background: var(--bg-card-hover);
-    }
+    .receiver-box { background: var(--bg-input); border: 1px dashed var(--border-strong); border-radius: var(--radius-md); padding: 12px; display: grid; gap: 8px; }
+    .receiver-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 0.9rem; }
+    .receiver-label { color: var(--text-muted); font-size: 0.82rem; }
+    .receiver-val { font-weight: 800; }
+    .copy-mini { padding: 4px 9px; font-size: 0.75rem; border-radius: 7px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-main); cursor: pointer; font-weight: 700; }
 
-    .pkg-card.selected {
-      border-color: var(--accent-purple-bright);
-      background: rgba(124, 58, 237, 0.14);
-      box-shadow: 0 0 0 1px var(--accent-purple-bright);
-    }
+    .summary-box { background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px; margin-bottom: 14px; }
+    .summary-line { display: flex; justify-content: space-between; gap: 10px; font-size: 0.88rem; margin-bottom: 6px; }
+    .summary-discount { color: var(--success); font-weight: 700; }
+    .summary-total { font-size: 1.05rem; font-weight: 900; padding-top: 8px; margin-top: 6px; border-top: 1px solid var(--border); color: var(--accent-blue-bright); }
 
-    .pkg-top {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 6px;
+    .divider-text {
+      display: flex; align-items: center; gap: 8px; color: var(--text-muted); font-size: 0.78rem;
+      margin: 12px 0; text-transform: uppercase; letter-spacing: 0.5px;
     }
-
-    .pkg-tag {
-      font-size: 0.7rem;
-      font-weight: 800;
-      padding: 2px 7px;
-      border-radius: 999px;
-      background: rgba(59, 130, 246, 0.18);
-      color: var(--accent-blue-bright);
-    }
-
-    .pkg-name {
-      font-size: 0.95rem;
-      font-weight: 800;
-      color: var(--text-main);
-    }
-
-    .pkg-info {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-    }
-
-    .pkg-price {
-      font-size: 1rem;
-      font-weight: 900;
-      color: var(--accent-purple-bright);
-    }
-
-    .receiver-box {
-      background: var(--bg-input);
-      border: 1px dashed var(--border-strong);
-      border-radius: var(--radius-md);
-      padding: 12px;
-      display: grid;
-      gap: 8px;
-    }
-
-    .receiver-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 0.9rem;
-    }
-
-    .receiver-label {
-      color: var(--text-muted);
-      font-size: 0.82rem;
-    }
-
-    .receiver-val {
-      font-weight: 800;
-      color: var(--text-main);
-    }
-
-    .copy-mini {
-      padding: 4px 9px;
-      font-size: 0.75rem;
-      border-radius: 7px;
-      border: 1px solid var(--border);
-      background: var(--bg-card);
-      color: var(--text-main);
-      cursor: pointer;
-      font-weight: 700;
-    }
-
-    .copy-mini:hover {
-      border-color: var(--accent-blue-bright);
-    }
-
-    .summary-box {
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 12px;
-      margin-bottom: 14px;
-    }
-
-    .summary-line {
-      display: flex;
-      justify-content: space-between;
-      gap: 10px;
-      font-size: 0.88rem;
-      margin-bottom: 6px;
-    }
-
-    .summary-line:last-child {
-      margin-bottom: 0;
-    }
-
-    .summary-discount {
-      color: var(--success);
-      font-weight: 700;
-    }
-
-    .summary-total {
-      font-size: 1.05rem;
-      font-weight: 900;
-      padding-top: 8px;
-      margin-top: 6px;
-      border-top: 1px solid var(--border);
-      color: var(--accent-blue-bright);
-    }
+    .divider-text::before, .divider-text::after { content: ""; flex: 1; height: 1px; background: var(--border); }
 
     .modal-backdrop {
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.72);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 14px;
-      z-index: 50;
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); display: none;
+      align-items: center; justify-content: center; padding: 14px; z-index: 60;
     }
-
-    .modal-backdrop.open {
-      display: flex;
-    }
+    .modal-backdrop.open { display: flex; }
 
     .modal-panel {
-      width: 100%;
-      max-width: 500px;
-      max-height: 88vh;
-      overflow-y: auto;
-      background: var(--bg-elevated);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-lg);
-      padding: 18px;
-      box-shadow: var(--shadow);
+      width: 100%; max-width: 500px; max-height: 88vh; overflow-y: auto;
+      background: var(--bg-elevated); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); padding: 18px; box-shadow: var(--shadow);
     }
-
-    .modal-head {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      margin-bottom: 14px;
-    }
-
-    .cart-item {
-      background: var(--bg-input);
-      border: 1px solid var(--border);
-      border-radius: var(--radius-md);
-      padding: 11px;
-      margin-bottom: 10px;
-      display: flex;
-      align-items: flex-start;
-      justify-content: space-between;
-      gap: 10px;
-    }
-
-    .invoice-card {
-      background: var(--bg-input);
-      border: 1px solid var(--accent-purple-bright);
-      border-radius: var(--radius-md);
-      padding: 14px;
-      margin-top: 14px;
-    }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .cart-item { background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 11px; margin-bottom: 10px; display: flex; justify-content: space-between; gap: 10px; }
+    .invoice-card { background: var(--bg-input); border: 1px solid var(--accent-purple-bright); border-radius: var(--radius-md); padding: 14px; margin-top: 14px; }
 
     .toast {
-      position: fixed;
-      bottom: 18px;
-      left: 50%;
-      transform: translateX(-50%) translateY(20px);
-      background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
-      color: #fff;
-      padding: 10px 16px;
-      border-radius: 999px;
-      font-size: 0.86rem;
-      font-weight: 700;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s ease, transform 0.2s ease;
-      z-index: 80;
-      box-shadow: var(--shadow);
-      white-space: nowrap;
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple)); color: #fff;
+      padding: 10px 16px; border-radius: 999px; font-size: 0.86rem; font-weight: 700;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease; z-index: 80;
     }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
-    }
-
-    .hidden {
-      display: none !important;
-    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .hidden { display: none !important; }
   </style>
 </head>
 <body>
   <div class="app-container">
-    <!-- CABECERA PRINCIPAL -->
     <header class="topbar">
       <div class="brand" onclick="goToInterface('interface-games')">
         <div class="brand-avatar" aria-hidden="true">
@@ -762,19 +266,9 @@
       </div>
     </header>
 
-    <!-- 1RA INTERFAZ: SELECCIÓN DE JUEGO -->
+    <!-- 1RA INTERFAZ -->
     <section id="interface-games" class="interface-section active">
-      <div class="user-info-banner" id="userInfoBanner">
-        <span class="user-info-text" id="userInfoText">Sesión activa</span>
-        <button type="button" class="btn" onclick="logoutGoogle()">Salir</button>
-      </div>
-
-      <a
-        href="https://whatsapp.com/channel/0029Vb8mogQGpLHQm5Dm3l2z"
-        target="_blank"
-        rel="noopener noreferrer"
-        class="wa-banner"
-      >
+      <a href="https://whatsapp.com/channel/0029Vb8mogQGpLHQm5Dm3l2z" target="_blank" rel="noopener noreferrer" class="wa-banner">
         <div>
           <div class="wa-banner-text">Únete al canal oficial de Drop Shop en WhatsApp</div>
           <div class="wa-banner-sub">Novedades, promos y avisos de recargas</div>
@@ -822,145 +316,664 @@
       </div>
     </section>
 
-    <!-- 2DA INTERFAZ: DATOS DEL JUGADOR Y SELECCIÓN DE PAQUETE -->
-    <!-- (El resto del contenido permanece igual, solo aseguraremos que los scripts se ejecuten bien) -->
+    <!-- 2DA INTERFAZ -->
     <section id="interface-package" class="interface-section">
-      <!-- ... -->
+      <div class="section-header-row">
+        <button type="button" class="btn" onclick="goToInterface('interface-games')">← Juegos</button>
+        <h2 class="section-title" id="selectedGameTitle">Juego</h2>
+      </div>
+
+      <div class="card">
+        <div class="field-group">
+          <label for="playerUid">UID o ID del jugador (obligatorio)</label>
+          <div class="inline-row">
+            <input type="text" id="playerUid" class="input-control" placeholder="Ej. 1234567890" oninput="onPlayerUidInput()" />
+            <button type="button" class="btn btn-outline-accent" id="btnVerifyUid" onclick="verifyPlayerId()">
+              Verificar ID
+            </button>
+          </div>
+          <div id="uidVerifyStatus" class="status-msg hidden"></div>
+          <div class="uid-warning">
+            (VERIFIQUE SU UID O ID ESTE CORRECTO YA QUE NO NOS HACEMOS RESPONSABLES DE SUS ERRORES)
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="playerContact">Correo o número de teléfono para prefactura y factura (obligatorio)</label>
+          <input type="text" id="playerContact" class="input-control" placeholder="correo@ejemplo.com o 04120000000" oninput="saveDraftPlayerData()" />
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Selecciona un paquete o servicio</span>
+          <span id="selectedPkgPricePreview" style="font-size: 0.88rem; color: var(--accent-blue-bright);"></span>
+        </div>
+        <div id="categoryTabs" class="category-tabs hidden"></div>
+        <div id="packagesGrid" class="packages-grid"></div>
+      </div>
+
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <button type="button" class="btn" style="flex: 1;" onclick="addCurrentSelectionToCart()">Agregar al carrito</button>
+        <button type="button" class="btn btn-primary" style="flex: 1.3;" onclick="proceedToPaymentFromPackage()">Ir al pago ›</button>
+      </div>
+      <div id="autoPrefacturaBox" class="invoice-card hidden"></div>
+    </section>
+
+    <!-- 3RA INTERFAZ -->
+    <section id="interface-payment" class="interface-section">
+      <div class="section-header-row">
+        <button type="button" class="btn" onclick="goToInterface('interface-package')">← Paquetes</button>
+        <h2 class="section-title">Pago Móvil</h2>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Resumen del pedido</div>
+        <div id="paymentOrderSummary" class="summary-box"></div>
+
+        <div class="field-group" style="margin-bottom: 14px;">
+          <label for="promoCodeInput">Código promocional (opcional)</label>
+          <div class="promo-row">
+            <input type="text" id="promoCodeInput" class="input-control" placeholder="Ingresa tu código" autocomplete="off" />
+            <button type="button" class="btn btn-outline-accent" onclick="applyPromoCode()">Aplicar</button>
+          </div>
+          <div id="promoStatusMsg" class="status-msg hidden"></div>
+        </div>
+
+        <div class="card-title">Datos del receptor (Pago Móvil)</div>
+        <div class="receiver-box">
+          <div class="receiver-row">
+            <div><div class="receiver-label">Banco</div><div class="receiver-val">0105 - Mercantil</div></div>
+            <button type="button" class="copy-mini" onclick="copyText('0105')">Copiar 0105</button>
+          </div>
+          <div class="receiver-row">
+            <div><div class="receiver-label">Teléfono</div><div class="receiver-val">04126957124</div></div>
+            <button type="button" class="copy-mini" onclick="copyText('04126957124')">Copiar</button>
+          </div>
+          <div class="receiver-row">
+            <div><div class="receiver-label">Cédula / RIF</div><div class="receiver-val">V-33834432</div></div>
+            <button type="button" class="copy-mini" onclick="copyText('V-33834432')">Copiar</button>
+          </div>
+        </div>
+      </div>
+
+      <form id="paymentReportForm" class="card" onsubmit="submitPaymentReport(event)">
+        <div class="card-title">Datos del emisor</div>
+        <div class="field-group"><label for="senderDate">Fecha de pago</label><input type="date" id="senderDate" class="input-control" required /></div>
+        <div class="field-group"><label for="senderCi">CI de emisor</label><input type="text" id="senderCi" class="input-control" placeholder="Ej. V-12345678" required /></div>
+        <div class="field-group"><label for="senderPhone">Teléfono de emisor</label><input type="tel" id="senderPhone" class="input-control" placeholder="Ej. 04141234567" required /></div>
+        <div class="field-group">
+          <label for="senderBank">Banco de emisor</label>
+          <select id="senderBank" class="input-control" onchange="toggleOtherBankInput()" required>
+            <option value="">Selecciona tu banco</option>
+            <option value="0102 - Banco de Venezuela">0102 - Banco de Venezuela</option>
+            <option value="0105 - Banco Mercantil">0105 - Banco Mercantil</option>
+            <option value="0108 - BBVA Provincial">0108 - BBVA Provincial</option>
+            <option value="0114 - Bancaribe">0114 - Bancaribe</option>
+            <option value="0134 - Banesco">0134 - Banesco</option>
+            <option value="0163 - Banco del Tesoro">0163 - Banco del Tesoro</option>
+            <option value="0172 - Bancamiga">0172 - Bancamiga</option>
+            <option value="0191 - BNC">0191 - BNC</option>
+            <option value="otro">Otro banco</option>
+          </select>
+        </div>
+        <div class="field-group hidden" id="otherBankGroup">
+          <label for="otherBankName">Nombre de otro banco</label>
+          <input type="text" id="otherBankName" class="input-control" placeholder="Escribe el nombre del banco donde realizaste el pago" />
+        </div>
+        <div class="field-group">
+          <label for="paymentReference">Referencia</label>
+          <input type="text" id="paymentReference" class="input-control" placeholder="Número de referencia del pago" required />
+        </div>
+        <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px; font-size: 0.96rem;">Pago realizado</button>
+      </form>
+
+      <div id="invoiceResult" class="hidden"></div>
     </section>
   </div>
 
   <!-- MODAL DE CUENTA -->
-  <div class="modal-backdrop" id="accountModal">
+  <div id="accountModal" class="modal-backdrop" onclick="backdropClose(event, 'accountModal')">
     <div class="modal-panel">
       <div class="modal-head">
-        <h3 class="section-title" id="accountModalTitle">Registro / Cuenta</h3>
+        <h3 class="section-title">Perfil y tema</h3>
         <button type="button" class="btn" onclick="closeModal('accountModal')">✕</button>
       </div>
-
-      <div id="accountFormSection">
-        <div class="field-group">
-          <label for="inputUsername">Nombre o apodo</label>
-          <input type="text" id="inputUsername" class="input-control" placeholder="Tu nombre o apodo" />
+      <div class="card" style="margin-bottom: 14px;">
+        <div class="card-title">Apariencia de la tienda</div>
+        <div style="display: flex; gap: 10px;">
+          <button type="button" class="btn" style="flex: 1;" id="themeDarkBtn" onclick="setTheme('dark')">Tema oscuro</button>
+          <button type="button" class="btn" style="flex: 1;" id="themeLightBtn" onclick="setTheme('light')">Tema claro</button>
         </div>
-        <div class="field-group">
-          <label for="inputEmail">Correo o número de teléfono</label>
-          <input type="text" id="inputEmail" class="input-control" placeholder="correo@ejemplo.com o 0412000000" />
-        </div>
-        <br />
-        <button type="button" class="btn btn-primary" style="width: 100%;" onclick="saveUserLocal()">
-          Guardar cuenta
-        </button>
       </div>
 
-      <div class="auth-buttons">
-        <button type="button" class="btn btn-google" style="width: 100%;" onclick="loginGoogle()">
-          Iniciar sesión con Google
-        </button>
-      </div>
+      <div class="card" style="margin-bottom: 0;">
+        <div class="card-title">Registro / Cuenta de usuario</div>
 
-      <div id="accountInfoSection" class="hidden" style="margin-top: 15px;">
-        <p><strong>Conectado como:</strong> <span id="authUserName"></span></p>
-        <p><small id="authUserEmail"></small></p>
-        <br />
-        <button type="button" class="btn" style="width: 100%;" onclick="logoutGoogle()">Cerrar sesión</button>
+        <!-- Botón de Google -->
+        <div id="googleSignInContainer" style="margin-bottom: 8px;">
+          <button type="button" class="btn btn-google" onclick="startGoogleSignIn()">
+            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
+              <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
+              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
+              <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
+              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
+            </svg>
+            <span>Iniciar sesión con Google</span>
+          </button>
+        </div>
+
+        <div class="divider-text">o completa tus datos</div>
+
+        <form id="accountForm" onsubmit="saveAccount(event)">
+          <div class="field-group"><label for="accName">Nombre o apodo</label><input type="text" id="accName" class="input-control" required /></div>
+          <div class="field-group"><label for="accEmail">Correo o teléfono</label><input type="text" id="accEmail" class="input-control" required /></div>
+          <div class="field-group"><label for="accDefaultUid">UID / ID por defecto</label><input type="text" id="accDefaultUid" class="input-control" /></div>
+          <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+            <button type="submit" class="btn btn-primary" style="flex: 1;">Guardar cuenta</button>
+            <button type="button" class="btn" onclick="logoutAccount()">Cerrar sesión</button>
+          </div>
+        </form>
       </div>
     </div>
   </div>
 
-  <!-- MODAL DEL CARRITO -->
-  <!-- ... el modal del carrito también permanece igual, la lógica unirá los datos. -->
+  <!-- MODAL DE CARRITO -->
+  <div id="cartModal" class="modal-backdrop" onclick="backdropClose(event, 'cartModal')">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <h3 class="section-title">Tu carrito</h3>
+        <button type="button" class="btn" onclick="closeModal('cartModal')">✕</button>
+      </div>
+      <div id="cartItemsContainer"></div>
+      <div id="cartFooterActions" style="margin-top: 12px;"></div>
+    </div>
+  </div>
+
+  <div id="toast" class="toast"></div>
 
   <script>
-    // Inicialización de Firebase
-    const firebaseConfig = {
-      apiKey: "TU_API_KEY",
-      authDomain: "drop-shop.firebaseapp.com",
-      projectId: "drop-shop",
-      storageBucket: "drop-shop.appspot.com",
-      messagingSenderId: "TU_SENDER_ID",
-      appId: "TU_APP_ID"
+    const CATALOG = {
+      "blood-strike": {
+        name: "Blood Strike",
+        categories: [{ id: "oros", label: "Oros", items: [
+          { id: "bs-105", name: "100 +5 Extra", info: "Entrega directa por ID", price: 930 },
+          { id: "bs-320", name: "300 +20 Extra", info: "Entrega directa por ID", price: 2730 },
+          { id: "bs-540", name: "500 +40 Extra", info: "Entrega directa por ID", price: 4180 },
+          { id: "bs-1100", name: "1000 +100 Extra", info: "Entrega directa por ID", price: 8580 },
+          { id: "bs-2260", name: "2000 +260 Extra", info: "Entrega directa por ID", price: 16780 },
+          { id: "bs-5800", name: "5000 +800 Extra", info: "Entrega directa por ID", price: 43080 }
+        ]}]
+      },
+      "free-fire": {
+        name: "Free Fire",
+        categories: [
+          { id: "diamantes", label: "Diamantes", items: [
+            { id: "ff-110", name: "100 +10 Extra", info: "Recarga directa por UID", price: 910 },
+            { id: "ff-341", name: "310 +31 Extra", info: "Recarga directa por UID", price: 2580 },
+            { id: "ff-572", name: "520 +52 Extra", info: "Recarga directa por UID", price: 4180 },
+            { id: "ff-1166", name: "1060 +106 Extra", info: "Recarga directa por UID", price: 7810 },
+            { id: "ff-2378", name: "2160 +218 Extra", info: "Recarga directa por UID", price: 15510 },
+            { id: "ff-6160", name: "5600 +560 Extra", info: "Recarga directa por UID", price: 38110 }
+          ]},
+          { id: "membresias", label: "Membresías", items: [
+            { id: "ff-basica", name: "Tarjeta Básica", info: "Membresía activa por UID", price: 910 },
+            { id: "ff-semanal", name: "Tarjeta Semanal", info: "7 días de beneficios diarios", price: 2810 },
+            { id: "ff-mensual", name: "Tarjeta Mensual", info: "30 días de beneficios diarios", price: 11610 }
+          ]}
+        ]
+      },
+      "pubg-mobile": {
+        name: "PUBG Mobile",
+        categories: [{ id: "uc", label: "UC", items: [
+          { id: "pubg-60", name: "60 UC", info: "Recarga directa por ID", price: 1340 },
+          { id: "pubg-325", name: "300 +25 Extra UC", info: "Recarga directa por ID", price: 5730 },
+          { id: "pubg-660", name: "600 +60 Extra UC", info: "Recarga directa por ID", price: 11230 },
+          { id: "pubg-1800", name: "1500 +300 Extra UC", info: "Recarga directa por ID", price: 27710 },
+          { id: "pubg-3850", name: "3000 +850 Extra UC", info: "Recarga directa por ID", price: 55160 },
+          { id: "pubg-8100", name: "6000 +2100 Extra UC", info: "Recarga directa por ID", price: 110090 }
+        ]}]
+      }
     };
 
-    if (!firebase.apps.length) {
-      firebase.initializeApp(firebaseConfig);
-    }
-    const auth = firebase.auth();
+    const VALID_PROMO_CODE = "ZARES";
+    const PROMO_DISCOUNT_RATE = 0.04;
+    const FORMSPREE_ENDPOINT = "https://formspree.io/f/mwlbonel";
 
-    // Lógica de Google Auth
-    function loginGoogle() {
-      const provider = new firebase.auth.GoogleAuthProvider();
-      auth.signInWithPopup(provider).then((result) => {
-        const user = result.user;
-        const userData = {
-          name: user.displayName,
-          email: user.email,
-          uid: user.uid
-        };
-        localStorage.setItem("userSession", JSON.stringify(userData));
-        updateUserUI(userData);
-        closeModal('accountModal');
-        showToast("¡Sesión iniciada con Google!");
-      }).catch((error) => {
-        console.error("Error al iniciar sesión:", error);
-      });
-    }
+    // Pega aquí tu Client ID de Google Cloud Console cuando lo tengas listo
+    const GOOGLE_CLIENT_ID = "";
 
-    function logoutGoogle() {
-      auth.signOut().then(() => {
-        localStorage.removeItem("userSession");
-        hideUserInfo();
-        showToast("Sesión cerrada");
-      });
+    // Conectar la verificación real a tu backend para no exponer claves en el navegador
+    const VERIFY_API_URL = "";
+
+    const STORAGE_KEYS = { theme: "dropshop_theme_v1", account: "dropshop_account_v1", cart: "dropshop_cart_v1", draft: "dropshop_draft_v1" };
+
+    let state = {
+      selectedGameId: "blood-strike",
+      selectedCategoryId: "oros",
+      selectedPackage: null,
+      checkoutMode: "single",
+      appliedPromoCode: "",
+      verifiedNick: "",
+      cart: [],
+      account: null,
+      theme: "dark"
+    };
+
+    function formatBs(amount) {
+      const val = Number(amount) || 0;
+      const hasDecimals = Math.round(val * 100) % 100 !== 0;
+      return "Bs. " + val.toLocaleString("es-VE", { minimumFractionDigits: hasDecimals ? 2 : 0, maximumFractionDigits: 2 });
     }
 
-    // Cargar sesión guardada al iniciar
-    window.addEventListener('DOMContentLoaded', () => {
-      const savedUser = localStorage.getItem("userSession");
-      if (savedUser) {
-        updateUserUI(JSON.parse(savedUser));
+    function calculatePricing(subtotal) {
+      if (state.appliedPromoCode === VALID_PROMO_CODE) {
+        const discount = Math.round(subtotal * PROMO_DISCOUNT_RATE * 100) / 100;
+        return { subtotal, discount, total: Math.max(0, Math.round((subtotal - discount) * 100) / 100), hasDiscount: true };
       }
-    });
-
-    function updateUserUI(user) {
-      document.getElementById("userInfoBanner").style.display = "flex";
-      document.getElementById("userInfoText").textContent = "Conectado: " + user.name;
-      document.getElementById("headerAccountLabel").textContent = user.name;
-
-      document.getElementById("authUserName").textContent = user.name;
-      document.getElementById("authUserEmail").textContent = user.email;
-      document.getElementById("accountInfoSection").classList.remove("hidden");
-    }
-
-    function hideUserInfo() {
-      document.getElementById("userInfoBanner").style.display = "none";
-      document.getElementById("headerAccountLabel").textContent = "Precios en Bs. • Pago Móvil";
-      document.getElementById("accountInfoSection").classList.add("hidden");
-    }
-
-    function saveUserLocal() {
-      const name = document.getElementById("inputUsername").value;
-      const email = document.getElementById("inputEmail").value;
-      if (name && email) {
-        const userData = { name, email, uid: "local_" + Date.now() };
-        localStorage.setItem("userSession", JSON.stringify(userData));
-        updateUserUI(userData);
-        closeModal('accountModal');
-        showToast("Cuenta guardada");
-      }
+      return { subtotal, discount: 0, total: subtotal, hasDiscount: false };
     }
 
     function showToast(msg) {
-      // Reutiliza o crea el toast existente
-      let toast = document.querySelector(".toast");
-      if (!toast) {
-        toast = document.createElement("div");
-        toast.className = "toast";
-        document.body.appendChild(toast);
-      }
+      const toast = document.getElementById("toast");
+      if (!toast) return;
       toast.textContent = msg;
       toast.classList.add("show");
-      setTimeout(() => toast.classList.remove("show"), 3000);
+      clearTimeout(window._toastTimer);
+      window._toastTimer = setTimeout(() => toast.classList.remove("show"), 2400);
     }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast("Copiado: " + text)).catch(() => showToast(text));
+      } else {
+        showToast(text);
+      }
+    }
+
+    function setTheme(theme) {
+      state.theme = theme === "light" ? "light" : "dark";
+      document.documentElement.setAttribute("data-theme", state.theme);
+      try { localStorage.setItem(STORAGE_KEYS.theme, state.theme); } catch (e) {}
+      document.getElementById("themeDarkBtn")?.classList.toggle("btn-primary", state.theme === "dark");
+      document.getElementById("themeLightBtn")?.classList.toggle("btn-primary", state.theme === "light");
+    }
+
+    function goToInterface(id) {
+      document.querySelectorAll(".interface-section").forEach((sec) => sec.classList.remove("active"));
+      document.getElementById(id)?.classList.add("active");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
+
+    function selectGame(gameId) {
+      const game = CATALOG[gameId];
+      if (!game) return;
+      state.selectedGameId = gameId;
+      state.selectedCategoryId = game.categories[0].id;
+      state.selectedPackage = game.categories[0].items[0];
+      state.verifiedNick = "";
+      document.getElementById("uidVerifyStatus").classList.add("hidden");
+      document.getElementById("selectedGameTitle").textContent = game.name;
+      renderCategoryTabs();
+      renderPackages();
+      updateSelectedPkgPreview();
+      goToInterface("interface-package");
+    }
+
+    function onPlayerUidInput() {
+      state.verifiedNick = "";
+      document.getElementById("uidVerifyStatus")?.classList.add("hidden");
+      saveDraftPlayerData();
+    }
+
+    async function verifyPlayerId() {
+      const uid = document.getElementById("playerUid").value.trim();
+      const statusEl = document.getElementById("uidVerifyStatus");
+      const btn = document.getElementById("btnVerifyUid");
+      const gameName = CATALOG[state.selectedGameId]?.name || state.selectedGameId;
+
+      if (!uid || uid.length < 5) {
+        statusEl.className = "status-msg err";
+        statusEl.textContent = "Ingresa un UID o ID válido para verificar.";
+        return;
+      }
+
+      btn.disabled = true;
+      btn.textContent = "Verificando...";
+
+      try {
+        if (VERIFY_API_URL) {
+          const resp = await fetch(VERIFY_API_URL, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ game: state.selectedGameId, uid })
+          });
+          const data = await resp.json().catch(() => ({}));
+          if (resp.ok && data.nickname) {
+            state.verifiedNick = data.nickname;
+            statusEl.className = "status-msg ok";
+            statusEl.textContent = `Jugador encontrado (${gameName}): ${data.nickname}`;
+            showToast("ID verificado");
+          } else {
+            state.verifiedNick = "";
+            statusEl.className = "status-msg err";
+            statusEl.textContent = data.message || "No se pudo verificar este ID.";
+          }
+        } else {
+          state.verifiedNick = "";
+          statusEl.className = "status-msg ok";
+          statusEl.textContent = `Formato válido para ${gameName} (ID: ${uid}). Conecta tu backend en VERIFY_API_URL para ver el nickname real.`;
+        }
+      } catch (e) {
+        statusEl.className = "status-msg err";
+        statusEl.textContent = "Error de conexión al verificar el ID.";
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Verificar ID";
+      }
+    }
+
+    function parseJwtPayload(token) {
+      const base64Url = token.split(".")[1];
+      const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
+      const jsonPayload = decodeURIComponent(
+        atob(base64)
+          .split("")
+          .map((c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2))
+          .join("")
+      );
+      return JSON.parse(jsonPayload);
+    }
+
+    function handleGoogleCredentialResponse(response) {
+      try {
+        const profile = parseJwtPayload(response.credential);
+        const existingUid = document.getElementById("accDefaultUid").value.trim() || state.account?.uid || "";
+        state.account = {
+          name: profile.name || profile.given_name || "Usuario",
+          email: profile.email || "",
+          uid: existingUid,
+          provider: "google"
+        };
+        localStorage.setItem(STORAGE_KEYS.account, JSON.stringify(state.account));
+        applyAccountToUI();
+        closeModal("accountModal");
+        showToast(`Sesión iniciada como ${state.account.name}`);
+      } catch (e) {
+        showToast("No se pudo leer la cuenta de Google");
+      }
+    }
+
+    function startGoogleSignIn() {
+      if (!GOOGLE_CLIENT_ID) {
+        showToast("Falta configurar GOOGLE_CLIENT_ID en el código");
+        return;
+      }
+      if (!window.google?.accounts?.id) {
+        showToast("Cargando servicio de Google, intenta en un segundo");
+        return;
+      }
+      try {
+        window.google.accounts.id.initialize({
+          client_id: GOOGLE_CLIENT_ID,
+          callback: handleGoogleCredentialResponse
+        });
+        window.google.accounts.id.prompt();
+      } catch (e) {
+        showToast("Error al abrir el inicio de sesión con Google");
+      }
+    }
+
+    function renderCategoryTabs() {
+      const game = CATALOG[state.selectedGameId];
+      const tabsEl = document.getElementById("categoryTabs");
+      if (game.categories.length <= 1) { tabsEl.classList.add("hidden"); tabsEl.innerHTML = ""; return; }
+      tabsEl.classList.remove("hidden");
+      tabsEl.innerHTML = game.categories.map((cat) => `<button type="button" class="tab-btn ${cat.id === state.selectedCategoryId ? "active" : ""}" onclick="selectCategory('${cat.id}')">${cat.label}</button>`).join("");
+    }
+
+    function selectCategory(catId) {
+      state.selectedCategoryId = catId;
+      const cat = CATALOG[state.selectedGameId].categories.find((c) => c.id === catId);
+      if (cat?.items?.length) state.selectedPackage = cat.items[0];
+      renderCategoryTabs(); renderPackages(); updateSelectedPkgPreview();
+    }
+
+    function renderPackages() {
+      const game = CATALOG[state.selectedGameId];
+      const cat = game.categories.find((c) => c.id === state.selectedCategoryId) || game.categories[0];
+      document.getElementById("packagesGrid").innerHTML = cat.items.map((item) => {
+        const selected = state.selectedPackage?.id === item.id ? "selected" : "";
+        return `<button type="button" class="pkg-card ${selected}" onclick="choosePackage('${item.id}')"><div class="pkg-top"><span class="pkg-tag">${cat.label}</span></div><div class="pkg-name">${item.name}</div><div class="pkg-info">${item.info}</div><div class="pkg-price">${formatBs(item.price)}</div></button>`;
+      }).join("");
+    }
+
+    function choosePackage(pkgId) {
+      for (const cat of CATALOG[state.selectedGameId].categories) {
+        const found = cat.items.find((i) => i.id === pkgId);
+        if (found) { state.selectedPackage = found; break; }
+      }
+      renderPackages(); updateSelectedPkgPreview();
+    }
+
+    function updateSelectedPkgPreview() {
+      const el = document.getElementById("selectedPkgPricePreview");
+      el.textContent = state.selectedPackage ? `${state.selectedPackage.name} • ${formatBs(state.selectedPackage.price)}` : "";
+    }
+
+    function validatePlayerInputs() {
+      const uid = document.getElementById("playerUid").value.trim();
+      const contact = document.getElementById("playerContact").value.trim();
+      if (!uid) { showToast("Ingresa el UID o ID del jugador"); return null; }
+      const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(contact);
+      const phoneOk = contact.replace(/\D/g, "").length >= 7 && /^[+\d\s()-]+$/.test(contact);
+      if (!emailOk && !phoneOk) { showToast("Ingresa un correo o teléfono válido"); return null; }
+      return { uid, contact };
+    }
+
+    function addCurrentSelectionToCart() {
+      const player = validatePlayerInputs();
+      if (!player || !state.selectedPackage) return;
+      const game = CATALOG[state.selectedGameId];
+      state.cart.push({
+        cartId: Date.now() + "-" + Math.random().toString(36).slice(2, 6),
+        gameName: game.name,
+        pkgId: state.selectedPackage.id,
+        pkgName: state.selectedPackage.name,
+        price: state.selectedPackage.price,
+        uid: player.uid,
+        contact: player.contact,
+        nick: state.verifiedNick || ""
+      });
+      persistCart(); renderCartBadge(); showToast("Agregado al carrito");
+    }
+
+    function proceedToPaymentFromPackage() {
+      const player = validatePlayerInputs();
+      if (!player || !state.selectedPackage) return;
+      state.checkoutMode = "single";
+      renderPaymentSummary();
+      goToInterface("interface-payment");
+    }
+
+    function checkoutCart() {
+      if (!state.cart.length) return;
+      closeModal("cartModal");
+      state.checkoutMode = "cart";
+      renderPaymentSummary();
+      goToInterface("interface-payment");
+    }
+
+    function applyPromoCode() {
+      const code = document.getElementById("promoCodeInput").value.trim().toUpperCase();
+      const statusEl = document.getElementById("promoStatusMsg");
+      if (!code) { state.appliedPromoCode = ""; statusEl.className = "status-msg hidden"; renderPaymentSummary(); return; }
+      if (code === VALID_PROMO_CODE) {
+        state.appliedPromoCode = VALID_PROMO_CODE;
+        statusEl.className = "status-msg ok"; statusEl.textContent = "Código aplicado: 4% de descuento";
+      } else {
+        state.appliedPromoCode = "";
+        statusEl.className = "status-msg err"; statusEl.textContent = "Código promocional no válido";
+      }
+      renderPaymentSummary();
+    }
+
+    function renderPaymentSummary() {
+      const summaryEl = document.getElementById("paymentOrderSummary");
+      document.getElementById("invoiceResult").classList.add("hidden");
+      if (!document.getElementById("senderDate").value) document.getElementById("senderDate").value = new Date().toISOString().split("T")[0];
+
+      if (state.checkoutMode === "cart" && state.cart.length > 0) {
+        const subtotal = state.cart.reduce((acc, item) => acc + item.price, 0);
+        const pricing = calculatePricing(subtotal);
+        summaryEl.innerHTML = state.cart.map((i) => `<div class="summary-line"><span>${i.gameName} — ${i.pkgName} (ID: ${i.uid})</span><strong>${formatBs(i.price)}</strong></div>`).join("")
+          + (pricing.hasDiscount ? `<div class="summary-line summary-discount"><span>Descuento (${state.appliedPromoCode} -4%)</span><span>-${formatBs(pricing.discount)}</span></div>` : "")
+          + `<div class="summary-line summary-total"><span>Total a pagar</span><span>${formatBs(pricing.total)}</span></div>`;
+        return;
+      }
+
+      const game = CATALOG[state.selectedGameId] || CATALOG["blood-strike"];
+      const pkg = state.selectedPackage || game.categories[0].items[0];
+      const pricing = calculatePricing(pkg.price);
+      summaryEl.innerHTML = `<div class="summary-line"><span>Juego:</span><strong>${game.name}</strong></div><div class="summary-line"><span>Paquete:</span><strong>${pkg.name}</strong></div>`
+        + (state.verifiedNick ? `<div class="summary-line"><span>Jugador:</span><strong>${state.verifiedNick}</strong></div>` : "")
+        + (pricing.hasDiscount ? `<div class="summary-line summary-discount"><span>Descuento (${state.appliedPromoCode} -4%)</span><span>-${formatBs(pricing.discount)}</span></div>` : "")
+        + `<div class="summary-line summary-total"><span>Total a pagar</span><span>${formatBs(pricing.total)}</span></div>`;
+    }
+
+    function toggleOtherBankInput() {
+      const isOther = document.getElementById("senderBank").value === "otro";
+      document.getElementById("otherBankGroup").classList.toggle("hidden", !isOther);
+      document.getElementById("otherBankName").required = isOther;
+    }
+
+    async function submitPaymentReport(event) {
+      event.preventDefault();
+      const bankSelectVal = document.getElementById("senderBank").value;
+      const emitterBank = bankSelectVal === "otro" ? document.getElementById("otherBankName").value.trim() : bankSelectVal;
+      if (!emitterBank) { showToast("Indica el banco emisor"); return; }
+
+      const items = state.checkoutMode === "cart" && state.cart.length ? [...state.cart] : [{
+        gameName: CATALOG[state.selectedGameId].name,
+        pkgName: state.selectedPackage.name,
+        uid: document.getElementById("playerUid").value.trim() || "N/A",
+        nick: state.verifiedNick || "",
+        price: state.selectedPackage.price
+      }];
+
+      if (state.checkoutMode === "cart") { state.cart = []; persistCart(); renderCartBadge(); }
+
+      const pricing = calculatePricing(items.reduce((s, x) => s + x.price, 0));
+      const orderCode = "DS-" + Math.floor(100000 + Math.random() * 900000);
+      const payload = {
+        orderCode,
+        total: formatBs(pricing.total),
+        date: document.getElementById("senderDate").value,
+        ci: document.getElementById("senderCi").value.trim(),
+        phone: document.getElementById("senderPhone").value.trim(),
+        bank: emitterBank,
+        reference: document.getElementById("paymentReference").value.trim(),
+        items
+      };
+
+      try {
+        await fetch(FORMSPREE_ENDPOINT, { method: "POST", headers: { "Content-Type": "application/json", Accept: "application/json" }, body: JSON.stringify(payload) });
+      } catch (e) {}
+
+      const invoiceEl = document.getElementById("invoiceResult");
+      invoiceEl.classList.remove("hidden");
+      invoiceEl.innerHTML = `<div class="invoice-card"><div class="card-title"><span>Reporte registrado — ${orderCode}</span></div><div class="summary-line"><span>Referencia:</span><strong>${payload.reference}</strong></div><div class="summary-line summary-total"><span>Total reportado</span><span>${payload.total}</span></div></div>`;
+      showToast("Pago reportado");
+    }
+
+    function persistCart() { try { localStorage.setItem(STORAGE_KEYS.cart, JSON.stringify(state.cart)); } catch (e) {} }
+    function renderCartBadge() { document.getElementById("cartCount").textContent = String(state.cart.length); }
+
+    function renderCartModal() {
+      const container = document.getElementById("cartItemsContainer");
+      const footer = document.getElementById("cartFooterActions");
+      if (!state.cart.length) { container.innerHTML = `<p style="color: var(--text-muted);">Tu carrito está vacío.</p>`; footer.innerHTML = ""; return; }
+      const total = state.cart.reduce((s, item) => s + item.price, 0);
+      container.innerHTML = state.cart.map((item, idx) => `<div class="cart-item"><div><div style="font-weight:800;">${item.gameName} — ${item.pkgName}</div><div style="font-size:0.8rem;color:var(--text-muted);">ID: ${item.uid}${item.nick ? " • " + item.nick : ""}</div></div><button type="button" class="btn" onclick="removeCartItem(${idx})">Quitar</button></div>`).join("");
+      footer.innerHTML = `<div class="summary-line summary-total" style="margin-bottom:12px;"><span>Total carrito</span><span>${formatBs(total)}</span></div><button type="button" class="btn btn-primary" style="width:100%;" onclick="checkoutCart()">Pagar carrito por Pago Móvil ›</button>`;
+    }
+
+    function removeCartItem(index) { state.cart.splice(index, 1); persistCart(); renderCartBadge(); renderCartModal(); }
+
+    function saveAccount(event) {
+      event.preventDefault();
+      state.account = { name: document.getElementById("accName").value.trim(), email: document.getElementById("accEmail").value.trim(), uid: document.getElementById("accDefaultUid").value.trim() };
+      try { localStorage.setItem(STORAGE_KEYS.account, JSON.stringify(state.account)); } catch (e) {}
+      applyAccountToUI(); closeModal("accountModal"); showToast("Cuenta guardada");
+    }
+
+    function logoutAccount() {
+      state.account = null;
+      try { localStorage.removeItem(STORAGE_KEYS.account); } catch (e) {}
+      applyAccountToUI(); showToast("Sesión cerrada");
+    }
+
+    function applyAccountToUI() {
+      const label = document.getElementById("headerAccountLabel");
+      const btnSpan = document.querySelector("#btnOpenAccount span");
+      if (state.account) {
+        label.textContent = `Hola, ${state.account.name} • Bs.`;
+        if (btnSpan) btnSpan.textContent = state.account.name;
+        if (!document.getElementById("playerContact").value && state.account.email) {
+          document.getElementById("playerContact").value = state.account.email;
+        }
+        if (!document.getElementById("playerUid").value && state.account.uid) {
+          document.getElementById("playerUid").value = state.account.uid;
+        }
+      } else {
+        label.textContent = "Precios en Bs. • Pago Móvil";
+        if (btnSpan) btnSpan.textContent = "Cuenta";
+      }
+    }
+
+    function saveDraftPlayerData() {
+      try { localStorage.setItem(STORAGE_KEYS.draft, JSON.stringify({ uid: document.getElementById("playerUid").value, contact: document.getElementById("playerContact").value })); } catch (e) {}
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (id === "cartModal") renderCartModal();
+      if (id === "accountModal" && state.account) {
+        document.getElementById("accName").value = state.account.name || "";
+        document.getElementById("accEmail").value = state.account.email || "";
+        document.getElementById("accDefaultUid").value = state.account.uid || "";
+      }
+      el.classList.add("open");
+    }
+
+    function closeModal(id) { document.getElementById(id)?.classList.remove("open"); }
+    function backdropClose(event, id) { if (event.target.id === id) closeModal(id); }
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape") {
+        closeModal("accountModal");
+        closeModal("cartModal");
+      }
+    });
+
+    (function init() {
+      try {
+        setTheme(localStorage.getItem(STORAGE_KEYS.theme) || "dark");
+        const acc = localStorage.getItem(STORAGE_KEYS.account);
+        if (acc) state.account = JSON.parse(acc);
+        const cart = localStorage.getItem(STORAGE_KEYS.cart);
+        if (cart) state.cart = JSON.parse(cart);
+        const draft = localStorage.getItem(STORAGE_KEYS.draft);
+        if (draft) {
+          const d = JSON.parse(draft);
+          if (d.uid) document.getElementById("playerUid").value = d.uid;
+          if (d.contact || d.email) document.getElementById("playerContact").value = d.contact || d.email;
+        }
+      } catch (e) {}
+      applyAccountToUI();
+      renderCartBadge();
+    })();
   </script>
 </body>
 </html>
