@@ -1082,8 +1082,8 @@
     const FORMSPREE_ENDPOINT = "https://formspree.io/f/mwlbonel";
     const PROVIDER_CONFIG = {
       enabled: false,
-      baseUrl: "https://recargazo.com/api/v1",
-      apiKey: "Rzk_plaY0Kql7ucatXF8vsi38pvby4IEQTDb",
+      baseUrl: "/api/recargazo",
+      apiKey: "",
       verifyNickEndpoint: "/verify-player",
       createOrderEndpoint: "/topup-order",
       skuMap: {
@@ -1159,7 +1159,6 @@
       }
       return { subtotal, discount: 0, total: subtotal, hasDiscount: false };
     }
-
 
     function getDeliveryLog() {
       try {
@@ -1688,7 +1687,6 @@
       otherInput.required = isOther;
       if (!isOther) otherInput.value = "";
     }
-
 
     function getProviderSku(pkgId) {
       return (PROVIDER_CONFIG.skuMap && PROVIDER_CONFIG.skuMap[pkgId]) || pkgId;
