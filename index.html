@@ -122,4 +122,262 @@
       border: 1px solid var(--border-strong); border-radius: var(--radius-md); padding: 10px 13px; margin-bottom: 16px;
       text-decoration: none; color: var(--text-main);
     }
-    .wa-banner-text { font-size: 0.84
+    .wa-banner-text { font-size: 0.84rem; font-weight: 700; }
+    .wa-banner-sub { font-size: 0.75rem; color: var(--text-muted); }
+    .wa-banner-cta {
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple));
+      color: #fff; font-size: 0.78rem; font-weight: 800; padding: 6px 11px; border-radius: 999px; white-space: nowrap;
+    }
+
+    .interface-section { display: none; animation: fadeIn 0.2s ease; }
+    .interface-section.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
+
+    .section-header-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-bottom: 14px; }
+    .section-title { font-size: 1.15rem; font-weight: 800; }
+
+    .games-grid { display: grid; grid-template-columns: 1fr; gap: 12px; }
+    .game-card {
+      background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px;
+      display: flex; align-items: center; justify-content: space-between; gap: 14px; cursor: pointer; box-shadow: var(--shadow);
+    }
+    .game-card:hover { transform: translateY(-2px); border-color: var(--accent-purple-bright); background: var(--bg-card-hover); }
+    .game-card-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
+    .game-icon-box { width: 56px; height: 56px; border-radius: 15px; display: flex; align-items: center; justify-content: center; font-weight: 900; color: #fff; flex-shrink: 0; }
+    .game-bs { background: linear-gradient(135deg, #4c1d95, #2563eb); }
+    .game-ff { background: linear-gradient(135deg, #1d4ed8, #7c3aed); }
+    .game-pubg { background: linear-gradient(135deg, #5b21b6, #1e40af); }
+    .game-name { font-size: 1.05rem; font-weight: 800; margin-bottom: 3px; }
+    .game-desc { font-size: 0.84rem; color: var(--text-muted); }
+    .game-arrow { font-size: 1.2rem; font-weight: 700; color: var(--accent-blue-bright); }
+
+    .card { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-lg); padding: 16px; box-shadow: var(--shadow); margin-bottom: 14px; }
+    .card-title { font-size: 0.98rem; font-weight: 700; margin-bottom: 10px; display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+    .field-group { margin-bottom: 12px; }
+    .field-group:last-child { margin-bottom: 0; }
+    label { display: block; font-size: 0.85rem; font-weight: 700; margin-bottom: 6px; }
+
+    .input-control, select.input-control {
+      width: 100%; background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius-sm);
+      padding: 11px 12px; font-size: 0.94rem; color: var(--text-main); outline: none;
+    }
+    .input-control:focus, select.input-control:focus { border-color: var(--accent-blue-bright); }
+
+    .inline-row { display: flex; gap: 8px; align-items: stretch; }
+    .inline-row .input-control { flex: 1; }
+    .promo-row { display: flex; gap: 8px; align-items: stretch; }
+    .promo-row .input-control { flex: 1; text-transform: uppercase; }
+
+    .status-msg { font-size: 0.8rem; margin-top: 7px; font-weight: 700; padding: 8px 10px; border-radius: var(--radius-sm); }
+    .status-msg.ok { color: var(--success); background: var(--success-bg); border: 1px solid var(--success-border); }
+    .status-msg.err { color: var(--danger); background: var(--danger-bg); border: 1px solid var(--danger-border); }
+
+    .uid-warning {
+      margin-top: 7px; padding: 9px 11px; border-radius: var(--radius-sm);
+      background: var(--danger-bg); border: 1px solid var(--danger-border); color: var(--danger);
+      font-size: 0.78rem; font-weight: 800; line-height: 1.35;
+    }
+
+    .category-tabs { display: flex; gap: 8px; margin-bottom: 12px; flex-wrap: wrap; }
+    .tab-btn { padding: 8px 14px; border-radius: 999px; border: 1px solid var(--border); background: var(--bg-input); color: var(--text-muted); font-size: 0.84rem; font-weight: 700; cursor: pointer; }
+    .tab-btn.active { background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple)); color: #fff; border-color: transparent; }
+
+    .packages-grid { display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; }
+    @media (max-width: 430px) { .packages-grid { grid-template-columns: 1fr; } }
+
+    .pkg-card {
+      background: var(--bg-input); border: 1.5px solid var(--border); border-radius: var(--radius-md); padding: 12px;
+      cursor: pointer; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; text-align: left;
+    }
+    .pkg-card.selected { border-color: var(--accent-purple-bright); background: rgba(124, 58, 237, 0.14); box-shadow: 0 0 0 1px var(--accent-purple-bright); }
+    .pkg-tag { font-size: 0.7rem; font-weight: 800; padding: 2px 7px; border-radius: 999px; background: rgba(59, 130, 246, 0.18); color: var(--accent-blue-bright); }
+    .pkg-name { font-size: 0.95rem; font-weight: 800; }
+    .pkg-info { font-size: 0.78rem; color: var(--text-muted); }
+    .pkg-price { font-size: 1rem; font-weight: 900; color: var(--accent-purple-bright); }
+
+    .receiver-box { background: var(--bg-input); border: 1px dashed var(--border-strong); border-radius: var(--radius-md); padding: 12px; display: grid; gap: 8px; }
+    .receiver-row { display: flex; align-items: center; justify-content: space-between; gap: 10px; font-size: 0.9rem; }
+    .receiver-label { color: var(--text-muted); font-size: 0.82rem; }
+    .receiver-val { font-weight: 800; }
+    .copy-mini { padding: 4px 9px; font-size: 0.75rem; border-radius: 7px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-main); cursor: pointer; font-weight: 700; }
+
+    .summary-box { background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 12px; margin-bottom: 14px; }
+    .summary-line { display: flex; justify-content: space-between; gap: 10px; font-size: 0.88rem; margin-bottom: 6px; }
+    .summary-discount { color: var(--success); font-weight: 700; }
+    .summary-total { font-size: 1.05rem; font-weight: 900; padding-top: 8px; margin-top: 6px; border-top: 1px solid var(--border); color: var(--accent-blue-bright); }
+
+    .divider-text {
+      display: flex; align-items: center; gap: 8px; color: var(--text-muted); font-size: 0.78rem;
+      margin: 12px 0; text-transform: uppercase; letter-spacing: 0.5px;
+    }
+    .divider-text::before, .divider-text::after { content: ""; flex: 1; height: 1px; background: var(--border); }
+
+    .modal-backdrop {
+      position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); display: none;
+      align-items: center; justify-content: center; padding: 14px; z-index: 60;
+    }
+    .modal-backdrop.open { display: flex; }
+
+    .modal-panel {
+      width: 100%; max-width: 500px; max-height: 88vh; overflow-y: auto;
+      background: var(--bg-elevated); border: 1px solid var(--border-strong); border-radius: var(--radius-lg); padding: 18px; box-shadow: var(--shadow);
+    }
+    .modal-head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 14px; }
+    .cart-item { background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 11px; margin-bottom: 10px; display: flex; justify-content: space-between; gap: 10px; }
+    .invoice-card { background: var(--bg-input); border: 1px solid var(--accent-purple-bright); border-radius: var(--radius-md); padding: 14px; margin-top: 14px; }
+
+    .toast {
+      position: fixed; bottom: 18px; left: 50%; transform: translateX(-50%) translateY(20px);
+      background: linear-gradient(135deg, var(--accent-blue), var(--accent-purple)); color: #fff;
+      padding: 10px 16px; border-radius: 999px; font-size: 0.86rem; font-weight: 700;
+      opacity: 0; pointer-events: none; transition: opacity 0.2s ease, transform 0.2s ease; z-index: 80;
+    }
+    .toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+    .hidden { display: none !important; }
+  </style>
+</head>
+<body>
+  <div class="app-container">
+    <header class="topbar">
+      <div class="brand" onclick="goToInterface('interface-games')">
+        <div class="brand-avatar" aria-hidden="true">
+          <svg viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <rect width="64" height="64" rx="14" fill="#13162d"/>
+            <path d="M12 22C16 10 48 10 52 22H12Z" fill="#7c3aed"/>
+            <path d="M32 13V34M22 22L32 34M42 22L32 34" stroke="#93c5fd" stroke-width="2" stroke-linecap="round"/>
+            <rect x="19" y="34" width="26" height="20" rx="5" fill="#2563eb" stroke="#e0e7ff" stroke-width="2"/>
+            <path d="M25 41H39M28 41L30 48H37L39 43H29" stroke="#ffffff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </div>
+        <div>
+          <div class="brand-title">CoustTop</div>
+          <div class="brand-sub" id="headerAccountLabel">Precios en Bs. • Pago Móvil</div>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <button type="button" class="btn" id="btnOpenAccount" onclick="openModal('accountModal')">
+          <span>Cuenta</span>
+        </button>
+        <button type="button" class="btn btn-outline-accent" id="btnOpenCart" onclick="openModal('cartModal')">
+          <span>Carrito</span>
+          <span class="cart-badge" id="cartCount">0</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- 1RA INTERFAZ -->
+    <section id="interface-games" class="interface-section active">
+      <a href="https://whatsapp.com/channel/0029Vb8mogQGpLHQm5Dm3l2z" target="_blank" rel="noopener noreferrer" class="wa-banner">
+        <div>
+          <div class="wa-banner-text">Únete al canal oficial de CoustTop en WhatsApp</div>
+          <div class="wa-banner-sub">Novedades, promos y avisos de recargas</div>
+        </div>
+        <span class="wa-banner-cta">Ir al canal ›</span>
+      </a>
+
+      <div class="section-header-row">
+        <h1 class="section-title">Selecciona tu juego</h1>
+      </div>
+
+      <div class="games-grid">
+        <div class="game-card" onclick="selectGame('blood-strike')">
+          <div class="game-card-left">
+            <div class="game-icon-box game-bs">BS</div>
+            <div>
+              <div class="game-name">Blood Strike</div>
+              <div class="game-desc">Recarga de oros directos a tu cuenta en Bolívares.</div>
+            </div>
+          </div>
+          <div class="game-arrow">›</div>
+        </div>
+
+        <div class="game-card" onclick="selectGame('free-fire')">
+          <div class="game-card-left">
+            <div class="game-icon-box game-ff">FF</div>
+            <div>
+              <div class="game-name">Free Fire</div>
+              <div class="game-desc">Diamantes y membresías disponibles en Bolívares.</div>
+            </div>
+          </div>
+          <div class="game-arrow">›</div>
+        </div>
+
+        <div class="game-card" onclick="selectGame('pubg-mobile')">
+          <div class="game-card-left">
+            <div class="game-icon-box game-pubg">PUBG</div>
+            <div>
+              <div class="game-name">PUBG Mobile</div>
+              <div class="game-desc">Paquetes de UC directos al ID del jugador en Bolívares.</div>
+            </div>
+          </div>
+          <div class="game-arrow">›</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2DA INTERFAZ -->
+    <section id="interface-package" class="interface-section">
+      <div class="section-header-row">
+        <button type="button" class="btn" onclick="goToInterface('interface-games')">← Juegos</button>
+        <h2 class="section-title" id="selectedGameTitle">Juego</h2>
+      </div>
+
+      <div class="card">
+        <div class="field-group">
+          <label for="playerUid">UID o ID del jugador (obligatorio)</label>
+          <div class="inline-row">
+            <input type="text" id="playerUid" class="input-control" placeholder="Ej. 1234567890" oninput="onPlayerUidInput()" />
+            <button type="button" class="btn btn-outline-accent" id="btnVerifyUid" onclick="verifyPlayerId()">
+              Verificar ID
+            </button>
+          </div>
+          <div id="uidVerifyStatus" class="status-msg hidden"></div>
+          <div class="uid-warning">
+            (VERIFIQUE SU UID O ID ESTE CORRECTO YA QUE NO NOS HACEMOS RESPONSABLES DE SUS ERRORES)
+          </div>
+        </div>
+
+        <div class="field-group">
+          <label for="playerContact">Correo o número de teléfono para prefactura y factura (obligatorio)</label>
+          <input type="text" id="playerContact" class="input-control" placeholder="correo@ejemplo.com o 04120000000" oninput="saveDraftPlayerData()" />
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">
+          <span>Selecciona un paquete o servicio</span>
+          <span id="selectedPkgPricePreview" style="font-size: 0.88rem; color: var(--accent-blue-bright);"></span>
+        </div>
+        <div id="categoryTabs" class="category-tabs hidden"></div>
+        <div id="packagesGrid" class="packages-grid"></div>
+      </div>
+
+      <div style="display: flex; gap: 10px; flex-wrap: wrap;">
+        <button type="button" class="btn" style="flex: 1;" onclick="addCurrentSelectionToCart()">Agregar al carrito</button>
+        <button type="button" class="btn btn-primary" style="flex: 1.3;" onclick="proceedToPaymentFromPackage()">Ir al pago ›</button>
+      </div>
+      <div id="autoPrefacturaBox" class="invoice-card hidden"></div>
+    </section>
+
+    <!-- 3RA INTERFAZ -->
+    <section id="interface-payment" class="interface-section">
+      <div class="section-header-row">
+        <button type="button" class="btn" onclick="goToInterface('interface-package')">← Paquetes</button>
+        <h2 class="section-title">Pago Móvil</h2>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Resumen del pedido</div>
+        <div id="paymentOrderSummary" class="summary-box"></div>
+
+        <div class="field-group" style="margin-bottom: 14px;">
+          <label for="promoCodeInput">Código promocional (opcional)</label>
+          <div class="promo-row">
+            <input type="text" id="promoCodeInput" class="input-control" placeholder="Ingresa tu código" autocomplete="off" />
+            <button type="button" class="btn btn-outline-accent" onclick="applyPromoCode()">Aplicar</button>
+          </div>
+          <div id="promoStatusMsg" class="status-msg hidden"></div>
+        </div>
+
+        <div class="card-
