@@ -497,12 +497,6 @@
 
         <div id="googleSignInContainer" style="margin-bottom: 8px;">
           <button type="button" class="btn btn-google" onclick="startGoogleSignIn()">
-            <svg width="18" height="18" viewBox="0 0 24 24" aria-hidden="true">
-              <path fill="#4285F4" d="M23.745 12.27c0-.7-.06-1.4-.19-2.07H12v4.51h6.6c-.29 1.52-1.14 2.82-2.4 3.68v3.05h3.88c2.27-2.09 3.665-5.17 3.665-9.17z"/>
-              <path fill="#34A853" d="M12 24c3.24 0 5.95-1.08 7.93-2.91l-3.88-3.05c-1.08.72-2.45 1.16-4.05 1.16-3.12 0-5.77-2.11-6.72-4.96H1.29v3.14C3.26 21.3 7.31 24 12 24z"/>
-              <path fill="#FBBC05" d="M5.28 14.24c-.24-.72-.38-1.49-.38-2.24s.14-1.52.38-2.24V6.62H1.29C.47 8.24 0 10.06 0 12s.47 3.76 1.29 5.38l3.99-3.14z"/>
-              <path fill="#EA4335" d="M12 4.75c1.77 0 3.35.61 4.6 1.8l3.42-3.42C17.95 1.19 15.24 0 12 0 7.31 0 3.26 2.7 1.29 6.62l3.99 3.14c.95-2.85 3.6-4.96 6.72-4.96z"/>
-            </svg>
             <span>Iniciar sesión con Google</span>
           </button>
         </div>
@@ -640,8 +634,6 @@
     const FORMSPREE_ENDPOINT = "https://formspree.io/f/mwlbonel";
     const GOOGLE_CLIENT_ID = "295135252997-0pobipn2p9bctevrc3jjctsefseq46t2.apps.googleusercontent.com";
     const VERIFY_API_URL = "";
-
-    // URL de tu Cloudflare Worker (ej. "https://cousttop-support.tu-usuario.workers.dev")
     const AI_SUPPORT_ENDPOINT = "";
     const PUBLIC_REVIEWS_KEY = "cousttop_public_reviews_v1";
 
@@ -763,7 +755,7 @@
         } else {
           state.verifiedNick = "";
           statusEl.className = "status-msg ok";
-          statusEl.textContent = `Formato válido para ${gameName} (ID: ${uid}). Conecta tu backend en VERIFY_API_URL para ver el nickname real.`;
+          statusEl.textContent = `Formato válido para ${gameName} (ID: ${uid}).`;
         }
       } catch (e) {
         statusEl.className = "status-msg err";
@@ -1008,7 +1000,6 @@
       try { localStorage.setItem(STORAGE_KEYS.draft, JSON.stringify({ uid: document.getElementById("playerUid").value, contact: document.getElementById("playerContact").value })); } catch (e) {}
     }
 
-    // --- SOPORTE PRIVADO CON IA ---
     function getSupportStorageKey() {
       const userId = state.account?.email || state.account?.name || "guest";
       return "cousttop_support_chat_" + encodeURIComponent(userId.toLowerCase());
@@ -1085,3 +1076,149 @@
               account: state.account ? { name: state.account.name, email: state.account.email } : null,
               history: history.slice(-8)
             })
+          });
+          const data = await resp.json().catch(() => ({}));
+          if (resp.ok && data.reply) reply = data.reply;
+        } catch (e) {} finally {
+          btn.disabled = false;
+        }
+      }
+
+      const updated = loadSupportHistory();
+      updated.push({ sender: "bot", text: reply });
+      saveSupportHistory(updated);
+      renderSupportChat();
+    }
+
+    function clearPrivateSupport() {
+      try { localStorage.removeItem(getSupportStorageKey()); } catch (e) {}
+      renderSupportChat();
+      showToast("Chat limpiado");
+    }
+
+    function loadPublicReviews() {
+      try {
+        const raw = localStorage.getItem(PUBLIC_REVIEWS_KEY);
+        const list = raw ? JSON.parse(raw) : [];
+        if (Array.isArray(list)) return list;
+      } catch (e) {}
+      return [];
+    }
+
+    function savePublicReviews(list) {
+      try { localStorage.setItem(PUBLIC_REVIEWS_KEY, JSON.stringify(list)); } catch (e) {}
+    }
+
+    function setReviewStars(num) {
+      reviewRating = num;
+      document.querySelectorAll("#starsRow .star-btn").forEach((btn) => {
+        const s = Number(btn.dataset.star);
+        btn.classList.toggle("active", s <= num);
+      });
+    }
+
+    function renderReviews() {
+      const listEl = document.getElementById("reviewsList");
+      const summaryEl = document.getElementById("reviewsSummaryLabel");
+      if (!listEl) return;
+
+      const reviews = loadPublicReviews();
+      if (!reviews.length) {
+        if (summaryEl) summaryEl.textContent = "Aún no hay reseñas • ¡Sé el primero!";
+        listEl.innerHTML = `<p style="color: var(--text-muted); font-size: 0.86rem;">No hay reseñas publicadas todavía.</p>`;
+        return;
+      }
+
+      const avg = (reviews.reduce((a, r) => a + r.stars, 0) / reviews.length).toFixed(1);
+      if (summaryEl) summaryEl.textContent = `${avg} / 5 (${reviews.length} reseña${reviews.length === 1 ? "" : "s"})`;
+
+      listEl.innerHTML = reviews.map((r) => {
+        const starsStr = "★".repeat(r.stars) + "☆".repeat(5 - r.stars);
+        return `
+          <div class="review-item">
+            <div class="review-head">
+              <span>${escapeHtml(r.author)}</span>
+              <span class="review-stars">${starsStr}</span>
+            </div>
+            ${r.comment ? `<div style="font-size: 0.85rem; color: var(--text-main); margin-top: 4px;">${escapeHtml(r.comment)}</div>` : ""}
+            <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 6px;">${escapeHtml(r.date)}</div>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function submitPublicReview(event) {
+      event.preventDefault();
+      if (reviewRating < 1) {
+        showToast("Selecciona una calificación de 1 a 5 estrellas");
+        return;
+      }
+      const comment = document.getElementById("reviewComment").value.trim();
+      const author = state.account?.name || "Usuario anónimo";
+      const reviews = loadPublicReviews();
+      reviews.unshift({
+        author,
+        stars: reviewRating,
+        comment,
+        date: new Date().toLocaleDateString("es-VE")
+      });
+      savePublicReviews(reviews);
+      document.getElementById("reviewComment").value = "";
+      setReviewStars(0);
+      renderReviews();
+      showToast("Reseña publicada");
+    }
+
+    function openModal(id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      el.classList.add("open");
+      if (id === "cartModal") renderCartModal();
+      if (id === "supportModal") renderSupportChat();
+      if (id === "reviewsModal") renderReviews();
+      if (id === "accountModal") {
+        document.getElementById("accName").value = state.account?.name || "";
+        document.getElementById("accEmail").value = state.account?.email || "";
+        document.getElementById("accDefaultUid").value = state.account?.uid || "";
+      }
+    }
+
+    function closeModal(id) {
+      document.getElementById(id)?.classList.remove("open");
+    }
+
+    function backdropClose(event, id) {
+      if (event.target.id === id) closeModal(id);
+    }
+
+    function initApp() {
+      try {
+        const savedTheme = localStorage.getItem(STORAGE_KEYS.theme);
+        if (savedTheme) setTheme(savedTheme);
+        else setTheme("dark");
+
+        const savedAccount = localStorage.getItem(STORAGE_KEYS.account);
+        if (savedAccount) {
+          state.account = JSON.parse(savedAccount);
+          applyAccountToUI();
+        }
+
+        const savedCart = localStorage.getItem(STORAGE_KEYS.cart);
+        if (savedCart) {
+          state.cart = JSON.parse(savedCart) || [];
+          renderCartBadge();
+        }
+
+        const savedDraft = localStorage.getItem(STORAGE_KEYS.draft);
+        if (savedDraft) {
+          const d = JSON.parse(savedDraft);
+          if (d.uid && !document.getElementById("playerUid").value) document.getElementById("playerUid").value = d.uid;
+          if (d.contact && !document.getElementById("playerContact").value) document.getElementById("playerContact").value = d.contact;
+        }
+      } catch (e) {}
+    }
+
+    window.addEventListener("DOMContentLoaded", initApp);
+  </script>
+</body>
+</html>
