@@ -23,6 +23,9 @@
       --danger: #ff4d4f;
       --danger-bg: rgba(255, 77, 79, 0.12);
       --danger-border: rgba(255, 77, 79, 0.45);
+      --warn: #f59e0b;
+      --warn-bg: rgba(245, 158, 11, 0.14);
+      --warn-border: rgba(245, 158, 11, 0.45);
       --success: #22c55e;
       --success-bg: rgba(34, 197, 94, 0.12);
       --success-border: rgba(34, 197, 94, 0.4);
@@ -49,6 +52,9 @@
       --danger: #dc2626;
       --danger-bg: rgba(220, 38, 38, 0.08);
       --danger-border: rgba(220, 38, 38, 0.35);
+      --warn: #d97706;
+      --warn-bg: rgba(217, 119, 6, 0.12);
+      --warn-border: rgba(217, 119, 6, 0.4);
       --success: #16a34a;
       --success-bg: rgba(22, 163, 74, 0.1);
       --success-border: rgba(22, 163, 74, 0.35);
@@ -205,6 +211,25 @@
     .summary-discount { color: var(--success); font-weight: 700; }
     .summary-total { font-size: 1.05rem; font-weight: 900; padding-top: 8px; margin-top: 6px; border-top: 1px solid var(--border); color: var(--accent-blue-bright); }
 
+    .verify-badge {
+      padding: 5px 11px; border-radius: 999px; font-size: 0.76rem; font-weight: 900;
+      text-transform: uppercase; letter-spacing: 0.4px;
+    }
+    .verify-badge.pending { color: var(--warn); background: var(--warn-bg); border: 1px solid var(--warn-border); }
+    .verify-badge.verified { color: var(--success); background: var(--success-bg); border: 1px solid var(--success-border); }
+    .verify-badge.failed { color: var(--danger); background: var(--danger-bg); border: 1px solid var(--danger-border); }
+
+    .verify-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin: 12px 0 14px; }
+    @media (max-width: 480px) { .verify-steps { grid-template-columns: 1fr; } }
+    .verify-step {
+      background: var(--bg-input); border: 1px solid var(--border); border-radius: var(--radius-md);
+      padding: 10px; font-size: 0.8rem; color: var(--text-muted);
+    }
+    .verify-step strong { display: block; font-size: 0.86rem; color: var(--text-main); margin-bottom: 2px; }
+    .verify-step.active-pending { border-color: var(--warn-border); background: var(--warn-bg); color: var(--text-main); }
+    .verify-step.active-verified { border-color: var(--success-border); background: var(--success-bg); color: var(--text-main); }
+    .verify-step.active-failed { border-color: var(--danger-border); background: var(--danger-bg); color: var(--text-main); }
+
     .divider-text {
       display: flex; align-items: center; gap: 8px; color: var(--text-muted); font-size: 0.78rem;
       margin: 12px 0; text-transform: uppercase; letter-spacing: 0.5px;
@@ -291,6 +316,9 @@
       </div>
 
       <div class="header-actions">
+        <button type="button" class="btn" id="btnOpenVerification" onclick="openLastOrderVerification()">
+          <span>Pedidos</span>
+        </button>
         <button type="button" class="btn" id="btnOpenAccount" onclick="openModal('accountModal')">
           <span>Cuenta</span>
         </button>
@@ -471,6 +499,62 @@
 
       <div id="invoiceResult" class="hidden"></div>
     </section>
+
+    <section id="interface-verification" class="interface-section">
+      <div class="section-header-row">
+        <button type="button" class="btn" onclick="goToInterface('interface-games')">← Inicio</button>
+        <h2 class="section-title">Verificación de pago</h2>
+      </div>
+
+      <div class="card">
+        <div class="field-group">
+          <label for="lookupOrderInput">Buscar por código de orden o referencia</label>
+          <div class="inline-row">
+            <input type="text" id="lookupOrderInput" class="input-control" placeholder="Ej. CT-123456 o referencia" />
+            <button type="button" class="btn btn-outline-accent" onclick="lookupOrderStatus()">Consultar</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="verificationCard" class="card">
+        <div class="card-title">
+          <span id="verifyOrderCode">Sin pedido reciente</span>
+          <span id="verifyStatusBadge" class="verify-badge pending">En espera</span>
+        </div>
+
+        <div class="verify-steps">
+          <div id="stepPending" class="verify-step active-pending">
+            <strong>1. En espera</strong>
+            Comprobante recibido en cola.
+          </div>
+          <div id="stepVerified" class="verify-step">
+            <strong>2. Verificado</strong>
+            Pago confirmado y recarga lista.
+          </div>
+          <div id="stepFailed" class="verify-step">
+            <strong>3. Errado</strong>
+            Referencia, monto o ID con falla.
+          </div>
+        </div>
+
+        <div id="verifyOrderDetails" class="summary-box"></div>
+        <div id="verifyReasonBox" class="status-msg hidden"></div>
+
+        <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px;">
+          <button type="button" class="btn btn-primary" style="flex: 1;" id="btnRefreshOrderStatus" onclick="refreshCurrentOrderStatus()">
+            Actualizar estado
+          </button>
+          <button type="button" class="btn btn-outline-accent" style="flex: 1;" onclick="openSupportForCurrentOrder()">
+            Reportar en Soporte
+          </button>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Pedidos recientes en este dispositivo</div>
+        <div id="recentOrdersList"></div>
+      </div>
+    </section>
   </div>
 
   <div id="accountModal" class="modal-backdrop" onclick="backdropClose(event, 'accountModal')">
@@ -626,9 +710,11 @@
     const FORMSPREE_ENDPOINT = "https://formspree.io/f/mwlbonel";
     const GOOGLE_CLIENT_ID = "295135252997-0pobipn2p9bctevrc3jjctsefseq46t2.apps.googleusercontent.com";
     const VERIFY_API_URL = "https://vercel.com/drop-shop/drop-shop-5u5y/9ASocpTn4qubKhDwwD1hJnz6Lf5V";
+    const ORDER_STATUS_ENDPOINT = "";
     const AI_SUPPORT_ENDPOINT = "";
     const PUBLIC_REVIEWS_KEY = "cousttop_public_reviews_v1";
     const DELIVERY_LOG_KEY = "cousttop_delivery_log_v1";
+    const ORDERS_STORAGE_KEY = "cousttop_orders_v1";
 
     const DELIVERY_CONFIG = {
       formspreeEndpoint: FORMSPREE_ENDPOINT,
@@ -654,6 +740,7 @@
       checkoutMode: "single",
       appliedPromoCode: "",
       verifiedNick: "",
+      currentOrderCode: "",
       cart: [],
       account: null,
       theme: "dark"
@@ -700,12 +787,180 @@
         .replace(/"/g, "&quot;");
     }
 
-    function getDeliveryLog() {
+    function getOrders() {
       try {
-        return JSON.parse(localStorage.getItem(DELIVERY_LOG_KEY) || "[]");
+        const list = JSON.parse(localStorage.getItem(ORDERS_STORAGE_KEY) || "[]");
+        return Array.isArray(list) ? list : [];
       } catch (e) {
         return [];
       }
+    }
+
+    function saveOrderRecord(order) {
+      try {
+        const list = getOrders().filter((o) => o.orderCode !== order.orderCode);
+        list.unshift(order);
+        localStorage.setItem(ORDERS_STORAGE_KEY, JSON.stringify(list.slice(0, 30)));
+      } catch (e) {}
+    }
+
+    function normalizeStatus(rawStatus) {
+      const s = String(rawStatus || "").toLowerCase();
+      if (s === "verified" || s === "verificado" || s === "aprobado") return "verified";
+      if (s === "failed" || s === "errado" || s === "rechazado" || s === "error") return "failed";
+      return "pending";
+    }
+
+    function renderVerificationView(orderCode) {
+      const orders = getOrders();
+      const order = orders.find((o) => o.orderCode === orderCode) || orders[0] || null;
+      const codeEl = document.getElementById("verifyOrderCode");
+      const badgeEl = document.getElementById("verifyStatusBadge");
+      const detailsEl = document.getElementById("verifyOrderDetails");
+      const reasonEl = document.getElementById("verifyReasonBox");
+      const stepP = document.getElementById("stepPending");
+      const stepV = document.getElementById("stepVerified");
+      const stepF = document.getElementById("stepFailed");
+
+      if (!order) {
+        state.currentOrderCode = "";
+        codeEl.textContent = "Sin pedido reciente";
+        badgeEl.className = "verify-badge pending";
+        badgeEl.textContent = "En espera";
+        stepP.className = "verify-step";
+        stepV.className = "verify-step";
+        stepF.className = "verify-step";
+        detailsEl.innerHTML = `<div style="color: var(--text-muted); font-size: 0.86rem;">Aún no has reportado un pago. Puedes buscar un código arriba.</div>`;
+        reasonEl.classList.add("hidden");
+        renderRecentOrders();
+        return;
+      }
+
+      state.currentOrderCode = order.orderCode;
+      const status = normalizeStatus(order.status);
+      const labelMap = { pending: "En espera", verified: "Verificado", failed: "Errado" };
+
+      codeEl.textContent = `Orden ${order.orderCode}`;
+      badgeEl.className = `verify-badge ${status}`;
+      badgeEl.textContent = labelMap[status];
+
+      stepP.className = `verify-step ${status === "pending" ? "active-pending" : ""}`;
+      stepV.className = `verify-step ${status === "verified" ? "active-verified" : ""}`;
+      stepF.className = `verify-step ${status === "failed" ? "active-failed" : ""}`;
+
+      const itemsSummary = (order.items || []).map((i) => `${i.gameName} (${i.pkgName}) • ID: ${i.uid}`).join(" | ");
+      detailsEl.innerHTML = `
+        <div class="summary-line"><span>Referencia:</span><strong>${escapeHtml(order.payment?.reference || "N/A")}</strong></div>
+        <div class="summary-line"><span>Banco emisor:</span><strong>${escapeHtml(order.payment?.bank || "N/A")}</strong></div>
+        <div class="summary-line"><span>Contacto:</span><strong>${escapeHtml(order.contact || "N/A")}</strong></div>
+        <div class="summary-line"><span>Detalle:</span><strong>${escapeHtml(itemsSummary || "Recarga")}</strong></div>
+        <div class="summary-line"><span>Actualizado:</span><strong>${escapeHtml(order.updatedAt || order.createdAt || "")}</strong></div>
+        <div class="summary-line summary-total"><span>Monto:</span><span>${formatBs(order.total)}</span></div>
+      `;
+
+      if (order.reason) {
+        reasonEl.className = `status-msg ${status === "failed" ? "err" : "ok"}`;
+        reasonEl.textContent = order.reason;
+      } else {
+        reasonEl.className = "status-msg ok";
+        reasonEl.textContent = status === "verified"
+          ? "Pago verificado. Si aún no ves la recarga, revisa tu bandeja o escribe a Soporte."
+          : "Tu comprobante está en espera de validación. Pulsa Actualizar estado para consultar cambios.";
+      }
+
+      renderRecentOrders();
+    }
+
+    function renderRecentOrders() {
+      const container = document.getElementById("recentOrdersList");
+      if (!container) return;
+      const orders = getOrders();
+      if (!orders.length) {
+        container.innerHTML = `<p style="color: var(--text-muted); font-size: 0.85rem;">No hay pedidos guardados.</p>`;
+        return;
+      }
+      const labelMap = { pending: "En espera", verified: "Verificado", failed: "Errado" };
+      container.innerHTML = orders.slice(0, 6).map((o) => {
+        const st = normalizeStatus(o.status);
+        return `
+          <div class="cart-item" style="cursor: pointer;" onclick="renderVerificationView('${escapeHtml(o.orderCode)}')">
+            <div>
+              <div style="font-weight: 800;">${escapeHtml(o.orderCode)} • ${formatBs(o.total)}</div>
+              <div style="font-size: 0.78rem; color: var(--text-muted);">Ref: ${escapeHtml(o.payment?.reference || "N/A")} • ${escapeHtml(o.updatedAt || "")}</div>
+            </div>
+            <span class="verify-badge ${st}">${labelMap[st]}</span>
+          </div>
+        `;
+      }).join("");
+    }
+
+    function openLastOrderVerification() {
+      const orders = getOrders();
+      renderVerificationView(state.currentOrderCode || orders[0]?.orderCode || "");
+      goToInterface("interface-verification");
+    }
+
+    function lookupOrderStatus() {
+      const query = document.getElementById("lookupOrderInput").value.trim().toUpperCase();
+      if (!query) { showToast("Ingresa un código de orden o referencia"); return; }
+      const match = getOrders().find(
+        (o) => String(o.orderCode || "").toUpperCase() === query || String(o.payment?.reference || "").toUpperCase() === query
+      );
+      if (match) {
+        renderVerificationView(match.orderCode);
+        showToast(`Orden ${match.orderCode} cargada`);
+      } else {
+        showToast("No se encontró ese pedido en este dispositivo");
+      }
+    }
+
+    async function refreshCurrentOrderStatus() {
+      const orderCode = state.currentOrderCode;
+      if (!orderCode) { showToast("No hay pedido seleccionado"); return; }
+      const btn = document.getElementById("btnRefreshOrderStatus");
+      btn.disabled = true;
+      btn.textContent = "Consultando...";
+
+      try {
+        const order = getOrders().find((o) => o.orderCode === orderCode);
+        if (!order) return;
+
+        if (ORDER_STATUS_ENDPOINT) {
+          const resp = await fetch(`${ORDER_STATUS_ENDPOINT}?orderCode=${encodeURIComponent(orderCode)}`);
+          const data = await resp.json().catch(() => ({}));
+          if (resp.ok && data.status) {
+            order.status = normalizeStatus(data.status);
+            if (data.reason) order.reason = data.reason;
+            order.updatedAt = new Date().toLocaleString("es-VE");
+            saveOrderRecord(order);
+            renderVerificationView(orderCode);
+            showToast("Estado actualizado");
+            return;
+          }
+        }
+
+        order.updatedAt = new Date().toLocaleString("es-VE");
+        saveOrderRecord(order);
+        renderVerificationView(orderCode);
+        showToast("Sin cambios aún: sigue en espera");
+      } catch (e) {
+        showToast("No se pudo consultar el servidor");
+      } finally {
+        btn.disabled = false;
+        btn.textContent = "Actualizar estado";
+      }
+    }
+
+    function openSupportForCurrentOrder() {
+      openModal("supportModal");
+      const input = document.getElementById("supportMsgInput");
+      if (input && state.currentOrderCode && !input.value.trim()) {
+        input.value = `Hola, necesito ayuda con mi orden ${state.currentOrderCode}.`;
+      }
+    }
+
+    function getDeliveryLog() {
+      try { return JSON.parse(localStorage.getItem(DELIVERY_LOG_KEY) || "[]"); } catch (e) { return []; }
     }
 
     function saveDeliveryRecord(record) {
@@ -768,9 +1023,7 @@
             })
           });
           results.push(resp.ok ? "Formspree enviado" : "Formspree con error");
-        } catch (e) {
-          results.push("Formspree pendiente de conexión");
-        }
+        } catch (e) { results.push("Formspree pendiente de conexión"); }
       }
 
       if (DELIVERY_CONFIG.webhookUrl) {
@@ -781,9 +1034,7 @@
             body: JSON.stringify(payload)
           });
           results.push(resp.ok ? "Webhook enviado" : "Webhook con error");
-        } catch (e) {
-          results.push("Webhook pendiente de conexión");
-        }
+        } catch (e) { results.push("Webhook pendiente de conexión"); }
       }
 
       if (isEmail && DELIVERY_CONFIG.emailjsPublicKey && DELIVERY_CONFIG.emailjsServiceId && DELIVERY_CONFIG.emailjsTemplateId) {
@@ -795,19 +1046,11 @@
               service_id: DELIVERY_CONFIG.emailjsServiceId,
               template_id: DELIVERY_CONFIG.emailjsTemplateId,
               user_id: DELIVERY_CONFIG.emailjsPublicKey,
-              template_params: {
-                to_email: payload.contact,
-                doc_type: payload.docType,
-                doc_code: payload.docCode,
-                message: payload.message,
-                total: formatBs(payload.total)
-              }
+              template_params: { to_email: payload.contact, doc_type: payload.docType, doc_code: payload.docCode, message: payload.message, total: formatBs(payload.total) }
             })
           });
           results.push(resp.ok ? "Correo despachado" : "Correo con error");
-        } catch (e) {
-          results.push("Correo pendiente de API");
-        }
+        } catch (e) { results.push("Correo pendiente de API"); }
       }
 
       if (!isEmail && DELIVERY_CONFIG.waAutoApiUrl) {
@@ -820,9 +1063,7 @@
             body: JSON.stringify({ phone: payload.contact.replace(/\D/g, ""), docType: payload.docType, docCode: payload.docCode, message: payload.message })
           });
           results.push(resp.ok ? "WhatsApp despachado" : "WhatsApp con error");
-        } catch (e) {
-          results.push("WhatsApp pendiente de API");
-        }
+        } catch (e) { results.push("WhatsApp pendiente de API"); }
       }
 
       const record = {
@@ -849,14 +1090,8 @@
       const msg = formatPrefacturaText(preCode, items, player.contact, pricing, state.appliedPromoCode);
 
       const rec = await dispatchAutoDelivery({
-        docType: "PREFACTURA",
-        docCode: preCode,
-        contact: player.contact,
-        items,
-        subtotal: pricing.subtotal,
-        discount: pricing.discount,
-        total: pricing.total,
-        message: msg
+        docType: "PREFACTURA", docCode: preCode, contact: player.contact, items,
+        subtotal: pricing.subtotal, discount: pricing.discount, total: pricing.total, message: msg
       });
 
       const box = document.getElementById("autoPrefacturaBox");
@@ -958,12 +1193,7 @@
     function parseJwtPayload(token) {
       const base64Url = token.split(".")[1];
       const base64 = base64Url.replace(/-/g, "+").replace(/_/g, "/");
-      const jsonPayload = decodeURIComponent(
-        atob(base64)
-          .split("")
-          .map((c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2))
-          .join("")
-      );
+      const jsonPayload = decodeURIComponent(atob(base64).split("").map((c) => "%" + ("00" + c.charCodeAt(0).toString(16)).slice(-2)).join(""));
       return JSON.parse(jsonPayload);
     }
 
@@ -971,19 +1201,12 @@
       try {
         const profile = parseJwtPayload(response.credential);
         const existingUid = document.getElementById("accDefaultUid").value.trim() || state.account?.uid || "";
-        state.account = {
-          name: profile.name || profile.given_name || "Usuario",
-          email: profile.email || "",
-          uid: existingUid,
-          provider: "google"
-        };
+        state.account = { name: profile.name || profile.given_name || "Usuario", email: profile.email || "", uid: existingUid, provider: "google" };
         localStorage.setItem(STORAGE_KEYS.account, JSON.stringify(state.account));
         applyAccountToUI();
         closeModal("accountModal");
         showToast(`Sesión iniciada como ${state.account.name}`);
-      } catch (e) {
-        showToast("No se pudo leer la cuenta de Google");
-      }
+      } catch (e) { showToast("No se pudo leer la cuenta de Google"); }
     }
 
     function startGoogleSignIn() {
@@ -1074,13 +1297,8 @@
       const contact = state.cart[0].contact || document.getElementById("playerContact").value.trim();
       const preCode = "PRE-" + Math.floor(100000 + Math.random() * 900000);
       await dispatchAutoDelivery({
-        docType: "PREFACTURA",
-        docCode: preCode,
-        contact,
-        items: [...state.cart],
-        subtotal: pricing.subtotal,
-        discount: pricing.discount,
-        total: pricing.total,
+        docType: "PREFACTURA", docCode: preCode, contact, items: [...state.cart],
+        subtotal: pricing.subtotal, discount: pricing.discount, total: pricing.total,
         message: formatPrefacturaText(preCode, state.cart, contact, pricing, state.appliedPromoCode)
       });
     }
@@ -1170,15 +1388,21 @@
       const facturaMsg = formatFacturaText(orderCode, items, customerContact, paymentInfo, pricing, appliedCodeSnapshot);
 
       const rec = await dispatchAutoDelivery({
-        docType: "FACTURA",
-        docCode: orderCode,
+        docType: "FACTURA", docCode: orderCode, contact: customerContact, payment: paymentInfo,
+        items, subtotal: pricing.subtotal, discount: pricing.discount, total: pricing.total, message: facturaMsg
+      });
+
+      const nowStr = new Date().toLocaleString("es-VE");
+      saveOrderRecord({
+        orderCode,
+        status: "pending",
+        reason: "",
         contact: customerContact,
         payment: paymentInfo,
         items,
-        subtotal: pricing.subtotal,
-        discount: pricing.discount,
         total: pricing.total,
-        message: facturaMsg
+        createdAt: nowStr,
+        updatedAt: nowStr
       });
 
       const listHtml = items.map((it) => `<div class="summary-line"><span>${escapeHtml(it.gameName)} (${escapeHtml(it.pkgName)}) • ID: ${escapeHtml(it.uid)}</span><strong>${formatBs(it.price)}</strong></div>`).join("");
@@ -1186,22 +1410,23 @@
       invoiceEl.classList.remove("hidden");
       invoiceEl.innerHTML = `
         <div class="invoice-card">
-          <div class="card-title"><span>Factura enviada — ${escapeHtml(orderCode)}</span></div>
+          <div class="card-title"><span>Factura enviada — ${escapeHtml(orderCode)}</span><span class="verify-badge pending">En espera</span></div>
           <div class="summary-line"><span>Enviada a:</span><strong>${escapeHtml(customerContact)}</strong></div>
           <div class="summary-line"><span>Canal:</span><strong>${escapeHtml(rec.channel)}</strong></div>
           <div class="summary-line"><span>Hora de envío:</span><strong>${escapeHtml(rec.sentAt)}</strong></div>
-          <div class="summary-line"><span>Fecha de pago:</span><strong>${escapeHtml(dateVal)}</strong></div>
-          <div class="summary-line"><span>Emisor:</span><strong>${escapeHtml(ciVal)} • ${escapeHtml(phoneVal)}</strong></div>
-          <div class="summary-line"><span>Banco emisor:</span><strong>${escapeHtml(emitterBank)}</strong></div>
           <div class="summary-line"><span>Referencia:</span><strong>${escapeHtml(refVal)}</strong></div>
           <hr style="border: none; border-top: 1px solid var(--border); margin: 8px 0;" />
           ${listHtml}
           ${pricing.hasDiscount ? `<div class="summary-line summary-discount"><span>Código promo (${appliedCodeSnapshot} -4%)</span><span>-${formatBs(pricing.discount)}</span></div>` : ""}
           <div class="summary-line summary-total"><span>Total reportado</span><span>${formatBs(pricing.total)}</span></div>
+          <button type="button" class="btn btn-primary" style="width: 100%; margin-top: 12px;" onclick="renderVerificationView('${escapeHtml(orderCode)}'); goToInterface('interface-verification');">
+            Ver estado de verificación ›
+          </button>
         </div>
       `;
-      invoiceEl.scrollIntoView({ behavior: "smooth" });
-      showToast("Pago reportado");
+      renderVerificationView(orderCode);
+      goToInterface("interface-verification");
+      showToast("Pago reportado • En espera de verificación");
     }
 
     function persistCart() { try { localStorage.setItem(STORAGE_KEYS.cart, JSON.stringify(state.cart)); } catch (e) {} }
@@ -1312,17 +1537,11 @@
           const resp = await fetch(AI_SUPPORT_ENDPOINT, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
-            body: JSON.stringify({
-              message: text,
-              account: state.account ? { name: state.account.name, email: state.account.email } : null,
-              history: history.slice(-8)
-            })
+            body: JSON.stringify({ message: text, account: state.account ? { name: state.account.name, email: state.account.email } : null, history: history.slice(-8) })
           });
           const data = await resp.json().catch(() => ({}));
           if (resp.ok && data.reply) reply = data.reply;
-        } catch (e) {} finally {
-          btn.disabled = false;
-        }
+        } catch (e) {} finally { btn.disabled = false; }
       }
 
       const updated = loadSupportHistory();
@@ -1341,9 +1560,8 @@
       try {
         const raw = localStorage.getItem(PUBLIC_REVIEWS_KEY);
         const list = raw ? JSON.parse(raw) : [];
-        if (Array.isArray(list)) return list;
-      } catch (e) {}
-      return [];
+        return Array.isArray(list) ? list : [];
+      } catch (e) { return []; }
     }
 
     function savePublicReviews(list) {
@@ -1377,10 +1595,7 @@
         const starsStr = "★".repeat(r.stars) + "☆".repeat(5 - r.stars);
         return `
           <div class="review-item">
-            <div class="review-head">
-              <span>${escapeHtml(r.author)}</span>
-              <span class="review-stars">${starsStr}</span>
-            </div>
+            <div class="review-head"><span>${escapeHtml(r.author)}</span><span class="review-stars">${starsStr}</span></div>
             ${r.comment ? `<div style="font-size: 0.85rem; color: var(--text-main); margin-top: 4px;">${escapeHtml(r.comment)}</div>` : ""}
             <div style="font-size: 0.72rem; color: var(--text-muted); margin-top: 6px;">${escapeHtml(r.date)}</div>
           </div>
@@ -1390,19 +1605,11 @@
 
     function submitPublicReview(event) {
       event.preventDefault();
-      if (reviewRating < 1) {
-        showToast("Selecciona una calificación de 1 a 5 estrellas");
-        return;
-      }
+      if (reviewRating < 1) { showToast("Selecciona una calificación de 1 a 5 estrellas"); return; }
       const comment = document.getElementById("reviewComment").value.trim();
       const author = state.account?.name || "Usuario anónimo";
       const reviews = loadPublicReviews();
-      reviews.unshift({
-        author,
-        stars: reviewRating,
-        comment,
-        date: new Date().toLocaleDateString("es-VE")
-      });
+      reviews.unshift({ author, stars: reviewRating, comment, date: new Date().toLocaleDateString("es-VE") });
       savePublicReviews(reviews);
       document.getElementById("reviewComment").value = "";
       setReviewStars(0);
@@ -1424,13 +1631,8 @@
       }
     }
 
-    function closeModal(id) {
-      document.getElementById(id)?.classList.remove("open");
-    }
-
-    function backdropClose(event, id) {
-      if (event.target.id === id) closeModal(id);
-    }
+    function closeModal(id) { document.getElementById(id)?.classList.remove("open"); }
+    function backdropClose(event, id) { if (event.target.id === id) closeModal(id); }
 
     function initApp() {
       try {
@@ -1455,6 +1657,8 @@
           if (d.uid && !document.getElementById("playerUid").value) document.getElementById("playerUid").value = d.uid;
           if (d.contact && !document.getElementById("playerContact").value) document.getElementById("playerContact").value = d.contact;
         }
+
+        renderRecentOrders();
       } catch (e) {}
     }
 
