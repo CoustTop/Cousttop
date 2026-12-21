@@ -709,8 +709,10 @@
     const PROMO_DISCOUNT_RATE = 0.04;
     const FORMSPREE_ENDPOINT = "https://formspree.io/f/mwlbonel";
     const GOOGLE_CLIENT_ID = "295135252997-0pobipn2p9bctevrc3jjctsefseq46t2.apps.googleusercontent.com";
-    const VERIFY_API_URL = "https://vercel.com/drop-shop/drop-shop-5u5y/9ASocpTn4qubKhDwwD1hJnz6Lf5V";
-    const ORDER_STATUS_ENDPOINT = "https://bitter-lake-957f.dropshopstoreoficial.workers.dev/";
+    const VERIFY_API_URL = "";
+    const WORKER_BASE_URL = "https://bitter-lake-957f.dropshopstoreoficial.workers.dev";
+    const ORDER_STATUS_ENDPOINT = `${WORKER_BASE_URL}/`;
+    const PAYMENT_REPORT_ENDPOINT = `${WORKER_BASE_URL}/`;
     const AI_SUPPORT_ENDPOINT = "";
     const PUBLIC_REVIEWS_KEY = "cousttop_public_reviews_v1";
     const DELIVERY_LOG_KEY = "cousttop_delivery_log_v1";
@@ -1155,13 +1157,17 @@
         return;
       }
 
+      if (!/^\d+$/.test(uid)) {
+        statusEl.className = "status-msg err";
+        statusEl.textContent = "Solo números en el UID o ID.";
+        return;
+      }
+
       btn.disabled = true;
       btn.textContent = "Verificando...";
 
       try {
-        if (!/^\d+$/test(uid)){statusEl.textContent = solo numeros
-          return                     
-         if (VERIFY_API_URL) {
+        if (VERIFY_API_URL) {
           const resp = await fetch(VERIFY_API_URL, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
@@ -1389,6 +1395,38 @@
       const paymentInfo = { date: dateVal, ci: ciVal, phone: phoneVal, bank: emitterBank, reference: refVal };
       const facturaMsg = formatFacturaText(orderCode, items, customerContact, paymentInfo, pricing, appliedCodeSnapshot);
 
+      const workerPayload = {
+        orderCode,
+        status: "pending",
+        contact: customerContact,
+        payment: paymentInfo,
+        items,
+        subtotal: pricing.subtotal,
+        discount: pricing.discount,
+        total: pricing.total,
+        promoCode: appliedCodeSnapshot || null
+      };
+
+      let workerStatus = "pending";
+      let workerReason = "";
+
+      if (PAYMENT_REPORT_ENDPOINT) {
+        try {
+          const workerResp = await fetch(PAYMENT_REPORT_ENDPOINT, {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify(workerPayload)
+          });
+          const workerData = await workerResp.json().catch(() => ({}));
+          if (workerResp.ok && workerData.status) {
+            workerStatus = normalizeStatus(workerData.status);
+            if (workerData.reason) workerReason = workerData.reason;
+          }
+        } catch (e) {
+          // Si el worker no acepta POST o hay fallo de red, se mantiene en espera localmente
+        }
+      }
+
       const rec = await dispatchAutoDelivery({
         docType: "FACTURA", docCode: orderCode, contact: customerContact, payment: paymentInfo,
         items, subtotal: pricing.subtotal, discount: pricing.discount, total: pricing.total, message: facturaMsg
@@ -1397,8 +1435,8 @@
       const nowStr = new Date().toLocaleString("es-VE");
       saveOrderRecord({
         orderCode,
-        status: "pending",
-        reason: "",
+        status: workerStatus,
+        reason: workerReason,
         contact: customerContact,
         payment: paymentInfo,
         items,
@@ -1407,12 +1445,13 @@
         updatedAt: nowStr
       });
 
+      const badgeLabel = workerStatus === "verified" ? "Verificado" : workerStatus === "failed" ? "Errado" : "En espera";
       const listHtml = items.map((it) => `<div class="summary-line"><span>${escapeHtml(it.gameName)} (${escapeHtml(it.pkgName)}) • ID: ${escapeHtml(it.uid)}</span><strong>${formatBs(it.price)}</strong></div>`).join("");
       const invoiceEl = document.getElementById("invoiceResult");
       invoiceEl.classList.remove("hidden");
       invoiceEl.innerHTML = `
         <div class="invoice-card">
-          <div class="card-title"><span>Factura enviada — ${escapeHtml(orderCode)}</span><span class="verify-badge pending">En espera</span></div>
+          <div class="card-title"><span>Factura enviada — ${escapeHtml(orderCode)}</span><span class="verify-badge ${workerStatus}">${badgeLabel}</span></div>
           <div class="summary-line"><span>Enviada a:</span><strong>${escapeHtml(customerContact)}</strong></div>
           <div class="summary-line"><span>Canal:</span><strong>${escapeHtml(rec.channel)}</strong></div>
           <div class="summary-line"><span>Hora de envío:</span><strong>${escapeHtml(rec.sentAt)}</strong></div>
