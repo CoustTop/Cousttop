@@ -1168,7 +1168,7 @@
 
       try {
         if (VERIFY_API_URL) {
-          const resp = await fetch(VERIFY_API_URL, {
+          const resp = await fetch('/api-validate-id', {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ game: state.selectedGameId, uid })
