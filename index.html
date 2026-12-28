@@ -3,7 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CoustTop — Recargas Gamer</title>
+  <title>CoustTop Store | Recargas de Free Fire, Blood Strike y PUBG Mobile</title>
+  <meta name="description" content="Recarga Diamantes de Free Fire, Oro de Blood Strike y UC de PUBG Mobile por ID de forma rápida, segura y al mejor precio en CoustTop Store." />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     :root {
@@ -237,6 +238,17 @@
     .divider-text::before, .divider-text::after { content: ""; flex: 1; height: 1px; background: var(--border); }
 
     .home-footer-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 16px; }
+    .legal-footer {
+      margin-top: 18px; text-align: center; font-size: 0.8rem; color: var(--text-muted);
+      padding-top: 12px; border-top: 1px solid var(--border);
+    }
+    .legal-link {
+      background: none; border: none; color: var(--accent-blue-bright); font-weight: 700;
+      cursor: pointer; text-decoration: underline; font-size: 0.8rem; padding: 2px 4px;
+    }
+    .policy-list { padding-left: 18px; display: grid; gap: 8px; font-size: 0.85rem; color: var(--text-muted); line-height: 1.5; }
+    .policy-list strong { color: var(--text-main); }
+
     .support-chat-box {
       display: flex; flex-direction: column; gap: 8px; max-height: 320px; overflow-y: auto;
       padding: 10px; background: var(--bg-input); border: 1px solid var(--border);
@@ -271,6 +283,13 @@
       font-size: 0.84rem; font-weight: 800; margin-bottom: 4px;
     }
     .review-stars { color: #facc15; letter-spacing: 1px; }
+
+    .checkbox-confirm {
+      display: flex; align-items: flex-start; gap: 9px; font-size: 0.82rem; font-weight: 600;
+      color: var(--text-main); background: var(--bg-input); border: 1px solid var(--border);
+      border-radius: var(--radius-sm); padding: 10px; margin-bottom: 12px; cursor: pointer;
+    }
+    .checkbox-confirm input { margin-top: 2px; accent-color: var(--accent-purple); }
 
     .modal-backdrop {
       position: fixed; inset: 0; background: rgba(0, 0, 0, 0.72); display: none;
@@ -348,7 +367,7 @@
             <div class="game-icon-box game-bs">BS</div>
             <div>
               <div class="game-name">Blood Strike</div>
-              <div class="game-desc">Recarga de oros directos a tu cuenta en Bolívares.</div>
+              <div class="game-desc">Recarga de Oro directo a tu cuenta por ID en Bolívares.</div>
             </div>
           </div>
           <div class="game-arrow">›</div>
@@ -359,7 +378,7 @@
             <div class="game-icon-box game-ff">FF</div>
             <div>
               <div class="game-name">Free Fire</div>
-              <div class="game-desc">Diamantes y membresías disponibles en Bolívares.</div>
+              <div class="game-desc">Diamantes y membresías directas por ID sin contraseña.</div>
             </div>
           </div>
           <div class="game-arrow">›</div>
@@ -370,7 +389,7 @@
             <div class="game-icon-box game-pubg">PUBG</div>
             <div>
               <div class="game-name">PUBG Mobile</div>
-              <div class="game-desc">Paquetes de UC directos al ID del jugador en Bolívares.</div>
+              <div class="game-desc">Paquetes de UC directos al ID Global del jugador en Bolívares.</div>
             </div>
           </div>
           <div class="game-arrow">›</div>
@@ -384,6 +403,14 @@
         <button type="button" class="btn btn-outline-accent" style="padding: 12px;" onclick="openModal('supportModal')">
           <span>Soporte</span>
         </button>
+      </div>
+
+      <div class="legal-footer">
+        <button type="button" class="legal-link" onclick="openModal('policiesModal')">Términos y Condiciones</button>
+        •
+        <button type="button" class="legal-link" onclick="openModal('policiesModal')">Política de Reembolsos</button>
+        •
+        <button type="button" class="legal-link" onclick="openModal('policiesModal')">Preguntas Frecuentes</button>
       </div>
     </section>
 
@@ -494,6 +521,12 @@
           <label for="paymentReference">Referencia</label>
           <input type="text" id="paymentReference" class="input-control" placeholder="Número de referencia del pago" required />
         </div>
+
+        <label class="checkbox-confirm" for="confirmTermsId">
+          <input type="checkbox" id="confirmTermsId" required />
+          <span>Confirmo que mi ID y región son correctos, y acepto los <button type="button" class="legal-link" onclick="openModal('policiesModal')">Términos y Políticas</button> de CoustTop.store.</span>
+        </label>
+
         <button type="submit" class="btn btn-primary" style="width: 100%; padding: 12px; font-size: 0.96rem;">Pago realizado</button>
       </form>
 
@@ -555,6 +588,50 @@
         <div id="recentOrdersList"></div>
       </div>
     </section>
+  </div>
+
+  <!-- MODAL: POLÍTICAS, TÉRMINOS Y FAQ -->
+  <div id="policiesModal" class="modal-backdrop" onclick="backdropClose(event, 'policiesModal')">
+    <div class="modal-panel">
+      <div class="modal-head">
+        <div>
+          <h3 class="section-title">Términos y Políticas</h3>
+          <div class="brand-sub">CoustTop.store — Recargas digitales</div>
+        </div>
+        <button type="button" class="btn" onclick="closeModal('policiesModal')">✕</button>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Términos y Condiciones</div>
+        <ol class="policy-list">
+          <li><strong>Naturaleza de los productos:</strong> Todos los artículos, recargas y códigos ofrecidos en CoustTop.store son bienes digitales intangibles. Una vez procesada y entregada la recarga, el servicio se considera consumido.</li>
+          <li><strong>Responsabilidad del comprador:</strong> Es responsabilidad exclusiva del cliente verificar que el ID de jugador, servidor, correo electrónico o datos de cuenta ingresados sean exactos antes de confirmar el pago. CoustTop no se hace responsable por recargas enviadas a cuentas erróneas proporcionadas por el usuario.</li>
+          <li><strong>Tiempos de procesamiento:</strong> Las entregas suelen realizarse de forma inmediata o dentro de un plazo estimado de 5 a 15 minutos tras verificar el pago. En casos de mantenimiento de servidores externos o alta demanda, este plazo podría extenderse.</li>
+          <li><strong>Validación de ID y Región:</strong> Para recargas de Free Fire, Blood Strike y PUBG Mobile, el cliente debe ingresar exclusivamente el ID numérico de su perfil. No nos hacemos responsables por recargas enviadas a IDs mal escritos o cuentas registradas en regiones no compatibles (por ejemplo, versiones específicas de PUBG Mobile como KR/JP/VN si la recarga aplica solo a Global).</li>
+        </ol>
+      </div>
+
+      <div class="card">
+        <div class="card-title">Política de Reembolsos</div>
+        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 8px; line-height: 1.5;">
+          Debido a la naturaleza digital e irreversible de las recargas y códigos digitales, no realizamos devoluciones ni reembolsos una vez que el pedido ha sido acreditado o enviado.
+        </p>
+        <p style="font-size: 0.84rem; font-weight: 700; margin-bottom: 6px;">Excepciones (reembolso íntegro o saldo a favor):</p>
+        <ul class="policy-list">
+          <li>El producto se encuentra agotado y no podemos completar la entrega en el plazo máximo establecido.</li>
+          <li>Hubo un error técnico comprobable de nuestra parte antes de procesar la orden.</li>
+        </ul>
+      </div>
+
+      <div class="card" style="margin-bottom: 0;">
+        <div class="card-title">Preguntas Frecuentes (FAQ)</div>
+        <div class="policy-list" style="padding-left: 0; list-style: none;">
+          <div><strong>¿Cuánto tarda en llegar mi recarga?</strong><br>La mayoría de los pedidos se acreditan entre 5 y 15 minutos después de confirmar tu pago.</div>
+          <div><strong>¿Qué pasa si me equivoqué al escribir mi ID?</strong><br>Si el pedido aún figura como <em>En espera</em>, contáctanos de inmediato por nuestro soporte privado. Si ya fue procesado, no es posible revertirlo.</div>
+          <div><strong>¿Es seguro comprar aquí?</strong><br>Sí. Nunca te pediremos tu contraseña para realizar recargas directas por ID; solo necesitamos tu identificador público de jugador.</div>
+        </div>
+      </div>
+    </div>
   </div>
 
   <div id="accountModal" class="modal-backdrop" onclick="backdropClose(event, 'accountModal')">
@@ -1422,9 +1499,7 @@
             workerStatus = normalizeStatus(workerData.status);
             if (workerData.reason) workerReason = workerData.reason;
           }
-        } catch (e) {
-          // Si el worker no acepta POST o hay fallo de red, se mantiene en espera localmente
-        }
+        } catch (e) {}
       }
 
       const rec = await dispatchAutoDelivery({
