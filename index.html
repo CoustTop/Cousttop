@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>CoustTop Store | Recargas de Free Fire, Blood Strike y PUBG Mobile</title>
-  <meta name="description" content="Recarga Diamantes de Free Fire, Oro de Blood Strike y UC de PUBG Mobile por ID de forma rápida, segura y al mejor precio en CoustTop Store." />
+  <title>CoustTop Store | Recargas de Free Fire, Blood Strike, PUBG Mobile, Delta Force y Arena Breakout</title>
+  <meta name="description" content="Recarga Diamantes de Free Fire, Oro de Blood Strike, UC de PUBG Mobile, Monedas Delta de Delta Force y Bonos de Arena Breakout por ID en CoustTop Store." />
   <script src="https://accounts.google.com/gsi/client" async defer></script>
   <style>
     :root {
@@ -140,7 +140,6 @@
     .interface-section.active { display: block; }
     @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
 
-    /* Marca de agua grande y transparente en la interfaz de pago */
     .payment-watermark-host {
       position: relative;
       overflow: hidden;
@@ -169,10 +168,13 @@
     }
     .game-card:hover { transform: translateY(-2px); border-color: var(--accent-purple-bright); background: var(--bg-card-hover); }
     .game-card-left { display: flex; align-items: center; gap: 14px; min-width: 0; }
-    .game-icon-box { width: 56px; height: 56px; border-radius: 15px; display: flex; align-items: center; justify-content: center; font-weight: 900; color: #fff; flex-shrink: 0; }
+    .game-icon-box { width: 56px; height: 56px; border-radius: 15px; display: flex; align-items: center; justify-content: center; font-weight: 900; color: #fff; flex-shrink: 0; overflow: hidden; }
+    .game-icon-box img { width: 100%; height: 100%; object-fit: cover; display: block; }
     .game-bs { background: linear-gradient(135deg, #4c1d95, #2563eb); }
     .game-ff { background: linear-gradient(135deg, #1d4ed8, #7c3aed); }
     .game-pubg { background: linear-gradient(135deg, #5b21b6, #1e40af); }
+    .game-df { background: linear-gradient(135deg, #0f766e, #2563eb); }
+    .game-ab { background: linear-gradient(135deg, #9a3412, #7c3aed); }
     .game-name { font-size: 1.05rem; font-weight: 800; margin-bottom: 3px; }
     .game-desc { font-size: 0.84rem; color: var(--text-muted); }
     .game-arrow { font-size: 1.2rem; font-weight: 700; color: var(--accent-blue-bright); }
@@ -378,7 +380,7 @@
       <div class="games-grid">
         <div class="game-card" onclick="selectGame('blood-strike')">
           <div class="game-card-left">
-            <div class="game-icon-box game-bs">BS</div>
+            <div class="game-icon-box game-bs"><img src="blood-strike.jpg" alt="Blood Strike" /></div>
             <div>
               <div class="game-name">Blood Strike</div>
               <div class="game-desc">Recarga de Oro directo a tu cuenta por ID en Bolívares.</div>
@@ -404,6 +406,28 @@
             <div>
               <div class="game-name">PUBG Mobile</div>
               <div class="game-desc">Paquetes de UC directos al ID Global del jugador en Bolívares.</div>
+            </div>
+          </div>
+          <div class="game-arrow">›</div>
+        </div>
+
+        <div class="game-card" onclick="selectGame('delta-force')">
+          <div class="game-card-left">
+            <div class="game-icon-box game-df"><img src="delta-force.png" alt="Delta Force" /></div>
+            <div>
+              <div class="game-name">Delta Force</div>
+              <div class="game-desc">Monedas Delta directas por UID en Bolívares.</div>
+            </div>
+          </div>
+          <div class="game-arrow">›</div>
+        </div>
+
+        <div class="game-card" onclick="selectGame('arena-breakout')">
+          <div class="game-card-left">
+            <div class="game-icon-box game-ab"><img src="arena-breakout.jpg" alt="Arena Breakout" /></div>
+            <div>
+              <div class="game-name">Arena Breakout</div>
+              <div class="game-desc">Bonos y pases directos por ID de jugador en Bolívares.</div>
             </div>
           </div>
           <div class="game-arrow">›</div>
@@ -621,7 +645,7 @@
           <li><strong>Naturaleza de los productos:</strong> Todos los artículos, recargas y códigos ofrecidos en CoustTop.store son bienes digitales intangibles. Una vez procesada y entregada la recarga, el servicio se considera consumido.</li>
           <li><strong>Responsabilidad del comprador:</strong> Es responsabilidad exclusiva del cliente verificar que el ID de jugador, servidor, correo electrónico o datos de cuenta ingresados sean exactos antes de confirmar el pago. CoustTop no se hace responsable por recargas enviadas a cuentas erróneas proporcionadas por el usuario.</li>
           <li><strong>Tiempos de procesamiento:</strong> Las entregas suelen realizarse de forma inmediata o dentro de un plazo estimado de 5 a 15 minutos tras verificar el pago. En casos de mantenimiento de servidores externos o alta demanda, este plazo podría extenderse.</li>
-          <li><strong>Validación de ID y Región:</strong> Para recargas de Free Fire, Blood Strike y PUBG Mobile, el cliente debe ingresar exclusivamente el ID numérico de su perfil. No nos hacemos responsables por recargas enviadas a IDs mal escritos o cuentas registradas en regiones no compatibles (por ejemplo, versiones específicas de PUBG Mobile como KR/JP/VN si la recarga aplica solo a Global).</li>
+          <li><strong>Validación de ID y Región:</strong> Para recargas de Free Fire, Blood Strike, PUBG Mobile, Delta Force y Arena Breakout, el cliente debe ingresar exclusivamente el ID numérico de su perfil. No nos hacemos responsables por recargas enviadas a IDs mal escritos o cuentas registradas en regiones no compatibles.</li>
         </ol>
       </div>
 
@@ -793,6 +817,41 @@
           { id: "pubg-3850", name: "3000 +850 Extra UC", info: "Recarga directa por ID", price: 55160 },
           { id: "pubg-8100", name: "6000 +2100 Extra UC", info: "Recarga directa por ID", price: 110090 }
         ]}]
+      },
+      "delta-force": {
+        name: "Delta Force",
+        categories: [{ id: "monedas-delta", label: "Monedas Delta", items: [
+          { id: "df-18", name: "18 Monedas Delta", info: "Recarga directa por UID", price: 383 },
+          { id: "df-30", name: "30 Monedas Delta", info: "Recarga directa por UID", price: 570 },
+          { id: "df-60", name: "60 Monedas Delta", info: "Recarga directa por UID", price: 1010 },
+          { id: "df-320", name: "320 Monedas Delta", info: "Recarga directa por UID", price: 4508 },
+          { id: "df-460", name: "460 Monedas Delta", info: "Recarga directa por UID", price: 6554 },
+          { id: "df-750", name: "750 Monedas Delta", info: "Recarga directa por UID", price: 8864 },
+          { id: "df-1480", name: "1480 Monedas Delta", info: "Recarga directa por UID", price: 17565 },
+          { id: "df-1980", name: "1980 Monedas Delta", info: "Recarga directa por UID", price: 21932 },
+          { id: "df-3950", name: "3950 Monedas Delta", info: "Recarga directa por UID", price: 43712 },
+          { id: "df-8100", name: "8100 Monedas Delta", info: "Recarga directa por UID", price: 87305 },
+          { id: "df-16200", name: "16200 Monedas Delta", info: "Recarga directa por UID", price: 177406 },
+          { id: "df-24300", name: "24300 Monedas Delta", info: "Recarga directa por UID", price: 266033 }
+        ]}]
+      },
+      "arena-breakout": {
+        name: "Arena Breakout",
+        categories: [
+          { id: "bonos", label: "Bonos", items: [
+            { id: "ab-66", name: "66 Bonos", info: "Suele demorar unos 27 s", price: 1021 },
+            { id: "ab-335", name: "335 Bonos", info: "Suele demorar unos 27 s", price: 4618 },
+            { id: "ab-675", name: "675 Bonos", info: "Suele demorar unos 27 s", price: 9106 },
+            { id: "ab-1690", name: "1690 Bonos", info: "Suele demorar unos 27 s", price: 22559 },
+            { id: "ab-3400", name: "3400 Bonos", info: "Suele demorar unos 27 s", price: 45054 },
+            { id: "ab-6820", name: "6820 Bonos", info: "Suele demorar unos 27 s", price: 89824 }
+          ]},
+          { id: "pases", label: "Pases", items: [
+            { id: "ab-pase-avanzado", name: "Pase de batalla avanzado mensual", info: "Suele demorar unos 25 s", price: 1076 },
+            { id: "ab-pase-premium", name: "Pase de batalla prémium mensual", info: "Suele demorar unos 25 s", price: 3914 },
+            { id: "ab-pase-trimestral", name: "Paquete pase de batalla prémium trimestral", info: "Suele demorar unos 25 s", price: 11526 }
+          ]}
+        ]
       }
     };
 
